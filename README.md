@@ -1,31 +1,35 @@
 # AI-compare: Tripwire
 
-Compare AI labs' Responsible Scaling Policies, explained for the general public.
+The responsible scaling policies of Anthropic, OpenAI, Google DeepMind and Meta, explained and compared for the general public.
 
-- **Landscape:** a grid of 5 labs × 7 plain-language questions, rated by how specific and binding each commitment is.
-- **Scenarios:** five short interactive role-plays (eval day, jailbreaks, stolen weights, AI research agents, competitive pressure) that end by comparing what each real policy requires.
-- **Compare, Glossary, About:** side-by-side view, searchable jargon buster, rubric and sources.
+- **Journeys:** pick the worry you care about most (mass harm, hacking and stolen models, AI acting on its own, accountability, manipulation). Learn three key ideas with reflection questions, compare the four labs, write a reflection, pick an action for today, then try another journey.
+- **Comparison framework:** METR's five RSP components, broken into 17 questions. Each question is defined by **the bar**, the most any policy does, and every lab is scored against it so the gaps show. New questions are added when a policy introduces something new.
+- **What changed:** each lab's policy versions compared with the ones before, with every change tagged stronger, weaker, new or changed.
+- **Scenarios, glossary, method:** CivAI-style role-plays, a plain-English jargon buster, and how the scoring works.
 
-Design rationale: [docs/DESIGN.md](docs/DESIGN.md).
+Design rationale and the framework rules: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Run it
 
-Static HTML/CSS/JS with no build step and no dependencies. Open `index.html` in a browser, or serve the folder:
+Static HTML, CSS and JavaScript, with no build step. Open `index.html`, or serve the folder:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-To host it, enable GitHub Pages on the repository root.
-
 ## Update content
 
 | What | Where |
 |---|---|
-| Labs, policy versions, sources, ratings, glossary | `js/data.js` |
+| Labs, versions and changes, dimensions, scores, quotes, glossary | `js/data.js` |
+| Personas, concepts, reflection questions, actions | `js/journeys.js` |
 | Scenarios | `js/scenarios.js` |
-| Layout and views | `js/app.js`, `css/site.css` |
+| Views | `js/app.js`, `css/site.css` |
 
-Text can link glossary terms with `{{term}}` or `{{term|shown words}}`. Every rating change should cite a quote from the source policy.
+When a policy changes, follow "When a policy changes" in `docs/DESIGN.md`. Then check every quote against the source text:
 
-> Status: **draft**. Summaries still need checking against each lab's current published policy before public launch.
+```bash
+node tools/verify-quotes.js anthropic=anthropic.txt openai=openai.txt gdm=gdm.txt meta=meta.txt
+```
+
+> Status: **draft**. Policy versions were checked on 5 Dec 2026 and all 60 quotes verify, but the scores still need an independent second review.

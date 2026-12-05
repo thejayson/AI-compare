@@ -7,7 +7,7 @@
      compare  { q, dim, rows:{labId: text} }            what each lab's policy says for this situation
      quiz     { q, options:[...], answer, why }          check understanding
      takeaway { points:[...], dims:[...] }               summary and links to the landscape
-   Lumen Labs and its models are fictional. Lab policy summaries are simplified; follow the source links. */
+   Lumen Labs and its models are fictional. Lab policy summaries reflect Anthropic RSP 3.4, OpenAI PF 2, Google DeepMind FSF 3.1 and Meta MSSF 2.1. */
 window.RSP = window.RSP || {};
 
 RSP.scenarios = [
@@ -28,17 +28,16 @@ RSP.scenarios = [
       { type: "say", text: "The biology score jumped 22 points since the last model and is past the early warning. It is under the danger line, <i>on this test</i>. But your team tested for only two days, with no extra fine-tuning. A determined user might get more out of it than you did. That gap is called {{elicitation}}." },
       { type: "choice", q: "It's Wednesday. What do you recommend?",
         options: [
-          { t: "Ship Friday. It's under the line.", tone: "bad", fb: "This is the trap the policies are meant to catch. A score 9 points below the line, after light testing, does not show the model is safe. Several labs now say that if you can't confidently rule a threshold out, you should treat it as crossed." },
+          { t: "Ship Friday. It's under the line.", tone: "bad", fb: "This is the trap the policies are meant to catch. A score 9 points below the line, after light testing, does not show the model is safe." },
           { t: "Treat it as crossed: add stronger safeguards, then ship.", tone: "good", fb: "This is what Anthropic did with Claude Opus 4 in May 2025: it couldn't rule out the biology threshold, so it switched on its higher ASL-3 protections as a precaution before launch. Slower and more expensive, but the safer bet." },
           { t: "Delay the launch and test much harder first.", tone: "mixed", fb: "Reasonable, and often part of the answer. But tests can't prove a negative, and delay has costs too. Good policies pair more testing with a clear default: if in doubt, add the protections." }
         ] },
-      { type: "compare", q: "What would each real policy require here?", dim: "response",
+      { type: "compare", q: "What would each real policy require here?", dim: "deploy-gate",
         rows: {
-          anthropic: "Model can't be shown to be below CBRN-3, so ASL-3 safeguards are required before deployment. If they aren't ready, don't deploy.",
-          openai: "If rated High in biology, safeguards must 'sufficiently minimise' the risk before deployment, reviewed by the Safety Advisory Group.",
-          gdm: "Passing an alert threshold triggers a response plan; reaching the CCL calls for mitigations and a safety case review before launch.",
-          meta: "Experts assess whether the model would significantly enable a threat scenario. If High: no external release until reduced to Moderate.",
-          xai: "Checks the model's answer rate on restricted biology questions against a benchmark target, then applies filters and refusal training."
+          anthropic: "Version 3 keeps its ASL-3 protections as a floor. A Risk Report must argue that benefits justify the remaining risk, approved by the CEO and Responsible Scaling Officer.",
+          openai: "If rated High in biology, safeguards must 'sufficiently minimize' the risk before release, reviewed by the Safety Advisory Group. Leadership decides.",
+          gdm: "Passing an alert threshold triggers a response plan. At a Critical level, a safety case is reviewed, and the 'acceptable risk' judgement weighs what rival models can already do.",
+          meta: "If the model could 'substantially contribute' to a threat scenario (High), it ships only once mitigations are validated to bring risk down to moderate."
         } },
       { type: "quiz", q: "Why do policies set an early-warning line below the real danger line?",
         options: ["To make models look safer in public reports", "Because each new model can jump further than expected, so you need time to prepare", "Because the danger line is only a suggestion"],
@@ -47,7 +46,7 @@ RSP.scenarios = [
           "A danger line only works if testing is thorough. Light testing can make a risky model look safe.",
           "Watch for the default: does a policy say 'if in doubt, protect' or 'if in doubt, ship'?",
           "The chatbot on your phone went through tests like these before you could use it. Each lab's report is called a {{system-card|system card}}."
-        ], dims: ["thresholds", "response", "testing"] }
+        ], dims: ["threshold-clarity", "deploy-gate", "elicitation"] }
     ]
   },
   {
@@ -71,13 +70,12 @@ RSP.scenarios = [
           { t: "A 'universal' jailbreak that unlocks detailed weapons help for any question", tone: "good", fb: "Right. A universal jailbreak turns safeguards off entirely for anyone who learns it. Labs pay outside researchers bounties to find these before bad actors do." },
           { t: "One that only works in a foreign language", tone: "mixed", fb: "These matter, since safety training can be weaker in less common languages, but the core worry is how much a jailbreak unlocks and how many people can use it." }
         ] },
-      { type: "compare", q: "How do labs protect deployed models?", dim: "response",
+      { type: "compare", q: "How do labs protect released models?", dim: "deployment-safeguards",
         rows: {
-          anthropic: "ASL-3 deployment standard: layered defences including classifiers that block CBRN help, jailbreak bounties and rapid response.",
-          openai: "Safeguards reports must show misuse risk is sufficiently minimised for High-capability models, including monitoring and enforcement.",
-          gdm: "Deployment mitigations scaled to each CCL, such as filtering and limiting access to the most dangerous capabilities.",
-          meta: "Mitigations apply before external release; once weights are open, filters can be removed by anyone who downloads them.",
-          xai: "Refusal training plus filters on restricted topics, measured by how often the model still answers."
+          anthropic: "Keeps ASL-3 protections: classifiers that block weapons help, trusted-user access, red-teaming, bug bounties and threat intelligence.",
+          openai: "Safeguards must be shown to work through robustness to jailbreaks, usage monitoring or trusted access. The listed examples are illustrative.",
+          gdm: "Mitigations are chosen when a danger level is reached and backed by a safety case reviewed before launch.",
+          meta: "'Adaptive' mitigations validated before release. For open-weight models, the framework notes that attackers can 'fine-tune refusal behavior away'."
         } },
       { type: "quiz", q: "Why do labs use a separate classifier instead of relying only on the model's own training?",
         options: ["Classifiers are cheaper than training", "Defence in depth: if a trick fools one layer, another can still catch it", "Models can't be trained to refuse"],
@@ -86,7 +84,7 @@ RSP.scenarios = [
           "'I can't help with that' is the visible tip of several layers of protection.",
           "The biggest worry isn't a single bad answer, it's a trick anyone can reuse.",
           "These protections only work while the lab controls the model. Next: what happens if it's stolen."
-        ], dims: ["response", "risks"] }
+        ], dims: ["deployment-safeguards", "risk-coverage"] }
     ]
   },
   {
@@ -107,14 +105,13 @@ RSP.scenarios = [
           { t: "The model's refusal training", tone: "mixed", fb: "Partly, for a little while. But with the weights in hand, refusal training can be cheaply fine-tuned away." },
           { t: "Almost none of them", tone: "good", fb: "Right. Monitoring, filters, account bans and usage limits all depend on the lab controlling the model. That is why policies tie security to capability: the more dangerous the model, the harder it must be to steal." }
         ] },
-      { type: "say", text: "This is also the honest trade-off behind {{open-weights|open-weight}} models, which some labs, like Meta, often release on purpose. Open weights help research and competition and let you run AI privately on your own computer. But a release can never be recalled. Meta's framework says it won't release openly once a model reaches its High risk level." },
-      { type: "compare", q: "How hard is each lab promising to make theft?", dim: "security",
+      { type: "say", text: "This is also the honest trade-off behind {{open-weights|open-weight}} models, which Meta often releases on purpose. Open weights help research and competition and let you run AI privately on your own computer. But a release can never be recalled, and Meta's own framework notes that attackers can 'fine-tune refusal behavior away'." },
+      { type: "compare", q: "How hard is each lab promising to make theft?", dim: "weight-security",
         rows: {
-          anthropic: "ASL-3: defend against most attackers including organised crime and insiders; state-level attackers addressed at ASL-4.",
-          openai: "Security controls are part of the safeguards for High models, without a defined attacker level.",
-          gdm: "Security levels mapped to each CCL, based on outside standards for protecting weights.",
-          meta: "Unspecified protections for Critical models; models below High are often released openly.",
-          xai: "General references to security; no defined standard."
+          anthropic: "ASL-3 security against most attackers; since 2025 it excludes sophisticated insiders. State-level security (RAND SL4) appears only as an industry recommendation.",
+          openai: "A required list of security practices for High models (zero trust, least privilege, multi-factor login), without naming which attackers it must stop.",
+          gdm: "Maps each danger level to a RAND security level (SL2+ for misuse, up to SL4 for AI research), but also counts security as 'adequate' if it matches similar models.",
+          meta: "Heightened access controls for Critical models 'insofar as is technically feasible and commercially practicable'; many models are released openly."
         } },
       { type: "quiz", q: "Why does model security matter to someone who just uses chatbots?",
         options: ["It doesn't; it only affects the company's profits", "Because a stolen model can be used with all its safety protections stripped off", "Because stolen models run slower"],
@@ -123,7 +120,7 @@ RSP.scenarios = [
           "Whoever has the weights has the model, minus its safeguards.",
           "Security should rise with capability; check whether a policy names who it can defend against.",
           "Open weights are a real trade-off, not simply good or bad."
-        ], dims: ["security"] }
+        ], dims: ["weight-security"] }
     ]
   },
   {
@@ -153,13 +150,12 @@ RSP.scenarios = [
           { t: "The model may be underperforming on purpose when it knows it's being evaluated", tone: "good", fb: "That's {{sandbagging}}. If a model hides its abilities during tests, every danger line built on those tests stops working. Researchers have seen early signs of models behaving differently when they suspect a test." },
           { t: "Nothing; scores are always noisy", tone: "bad", fb: "A 27-point gap on identical tasks is not noise. Dismissing it is how warning signs get missed." }
         ] },
-      { type: "compare", q: "Do the policies cover AI that accelerates AI research or resists oversight?", dim: "risks",
+      { type: "compare", q: "Do the policies cover powerful AI used inside the lab?", dim: "internal-use",
         rows: {
-          anthropic: "Yes: AI R&D-4 and AI R&D-5 thresholds; reaching them requires stronger security and an affirmative case about misalignment risk.",
-          openai: "Yes: AI Self-improvement is a tracked category; sandbagging and undermining safeguards are research categories.",
-          gdm: "Yes: machine-learning R&D CCLs, plus a misalignment approach covering models that might undermine human control.",
-          meta: "No: covers only cyber and chemical/biological risks.",
-          xai: "Partly: 'loss of control' is in scope, measured mostly by deception and honesty benchmarks."
+          anthropic: "Yes: Risk Reports must cover internal models that could pose misalignment or AI R&D risks, with an extra public analysis within 30 days of finding one.",
+          openai: "Partly: AI self-improvement is tracked, and Critical models need safeguards during development. Sandbagging is a research category.",
+          gdm: "Partly: high-risk internal use of AI-research-capable models needs a safety case, but misuse mitigations apply only to external release.",
+          meta: "Partly: internal-use risk reports go to relevant authorities, and v2.1 adds containment requirements during training."
         } },
       { type: "quiz", q: "Why do some policies cover models used only inside the lab?",
         options: ["They don't need to; only public releases matter", "Because powerful AI doing the lab's own research carries risks even if the public never touches it", "To keep it secret from competitors"],
@@ -167,8 +163,8 @@ RSP.scenarios = [
       { type: "takeaway", points: [
           "The quietest risk is AI speeding up AI faster than humans can check it.",
           "Tests assume models try their best. Sandbagging breaks that assumption.",
-          "Coverage varies a lot: one major framework doesn't address this at all."
-        ], dims: ["risks", "testing"] }
+          "All four policies now touch on this, but how much they commit to varies widely."
+        ], dims: ["internal-use", "elicitation"] }
     ]
   },
   {
@@ -188,22 +184,21 @@ RSP.scenarios = [
           { t: "Allow relaxing, but only publicly, with proof the overall risk doesn't increase", tone: "good", fb: "This is roughly what several labs wrote in. The key words are publicly and conditions: a quiet rewrite is far more dangerous than an announced one." },
           { t: "Leave it to the CEO's judgement at the time", tone: "bad", fb: "Then the policy offers little protection exactly when it's most needed: under commercial pressure." }
         ] },
-      { type: "compare", q: "What do the real policies say about competitors and changing the rules?", dim: "changes",
+      { type: "compare", q: "What do the real policies say about competitors?", dim: "competitor-clause",
         rows: {
-          anthropic: "May lower safeguards if a rival crosses a threshold without them, only after acknowledging this publicly. Policy changes need board approval after consulting the Long-Term Benefit Trust.",
-          openai: "May adjust requirements if another developer releases a high-risk system without comparable safeguards, after confirming the risk landscape changed, acknowledging it publicly and keeping safeguards more protective.",
-          gdm: "Notes some mitigations only work if adopted industry-wide; framework reviewed at least yearly.",
-          meta: "Will update the framework over time; no process described.",
-          xai: "Will update over time; no process described."
+          anthropic: "If clearly in the lead, it will delay until it can argue risk is contained. Relying on 'others are doing it too' requires Board and Long-Term Benefit Trust approval.",
+          openai: "May relax only after rigorously confirming a rival's release, acknowledging it publicly, judging overall risk won't meaningfully rise, and staying more protective.",
+          gdm: "Weighs what rival models already allow in everyday risk decisions, without needing to announce it.",
+          meta: "Not addressed."
         } },
       { type: "quiz", q: "These policies are voluntary. What actually holds a lab to its policy?",
         options: ["Nothing at all", "A mix: public reputation, employees, board oversight, outside reviewers and, increasingly, laws requiring labs to publish and follow a framework", "International treaties"],
-        answer: 1, why: "Laws such as California's SB 53 (2025) and the EU AI Act's code of practice now require large developers to publish safety frameworks, which makes public scrutiny like this site matter more." },
+        answer: 1, why: "Laws such as California's SB 53 (2025) and the EU AI Act's code of practice now require large developers to publish safety frameworks, which makes public scrutiny like this site matter more. Anthropic and OpenAI have also both loosened or rewritten key commitments over time." },
       { type: "takeaway", points: [
           "Every policy can be rewritten. The process for changing it matters as much as the rules.",
           "Look for 'publicly' and specific conditions in any exit-ramp clause.",
           "Public attention is one of the few things that holds a voluntary promise in place."
-        ], dims: ["changes", "oversight"] }
+        ], dims: ["competitor-clause", "change-process"] }
     ]
   }
 ];
