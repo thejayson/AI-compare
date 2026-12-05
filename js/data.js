@@ -70,7 +70,7 @@ RSP.dimensions = [
     origin: "OpenAI's third-party evaluation and stress-testing commitments (v2). No lab yet commits to this unconditionally." },
   { id: "pause-commitment", comp: "response", short: "Will they stop?", q: "Does the lab commit to halt development if protections aren't ready?",
     bar: "A plain commitment: at the highest danger level, halt further development until adequate safeguards exist.",
-    origin: "OpenAI's Critical-level halt (v2). Note Anthropic, Google DeepMind and Meta all softened earlier pause language." },
+    origin: "OpenAI's Critical-level halt (v2). Note Anthropic, Google DeepMind and Meta all softened earlier pause language; xAI's 2026 halt rests on an undefined 'acceptable' risk." },
   { id: "deploy-gate", comp: "response", short: "No release without safeguards", q: "Is release blocked until protections are proven to work?",
     bar: "A model past the line cannot be released until its safeguards are validated to bring risk back down.",
     origin: "OpenAI's High-level rule (v2) and Meta's 'deploy with mitigations' rule (v2.0)." },
@@ -166,8 +166,8 @@ RSP.labs = [
       "internal-use": [1, "Critical models need safeguards during development whether or not they are released. Otherwise the framework is mostly about external launches.", "regardless of whether or when they are externally deployed"],
       "eval-triggers": [2, "Every frontier model planned for external release gets the automated evaluations before launch.", "every frontier model (e.g., OpenAI o1 or OpenAI o3) that we plan to deploy externally"],
       "elicitation": [3, "Tests a model version with safety refusals removed, to approximate what determined attackers could get, and treats sandbagging as a research priority.", "using a version of the model that has a negligible rate of safety-based refusals"],
-      "external-testing": [3, "Third-party capability evaluations and safeguard stress-tests, and independent expert opinions for the safety group. The best of the four, but still only 'when available and feasible'.", "OpenAI will work with third-parties to independently evaluate models"],
-      "pause-commitment": [3, "At Critical: until safeguards meeting a Critical standard are specified, halt further development. The only plain halt commitment among the four.", "Systems that reach Critical capability also require safeguards that sufficiently minimize associated risks during development."],
+      "external-testing": [3, "Third-party capability evaluations and safeguard stress-tests, and independent expert opinions for the safety group. The best of the five, but still only 'when available and feasible'.", "OpenAI will work with third-parties to independently evaluate models"],
+      "pause-commitment": [3, "At Critical: until safeguards meeting a Critical standard are specified, halt further development. The only plain halt commitment among the five.", "Systems that reach Critical capability also require safeguards that sufficiently minimize associated risks during development."],
       "deploy-gate": [3, "High-capability models must have safeguards that sufficiently minimise risk before release, reviewed by the {{sag|Safety Advisory Group}}.", "systems that reach High capability must have safeguards that sufficiently minimize the associated risk of severe harm before they are deployed"],
       "competitor-clause": [3, "May lower safeguards if a rival releases without them, but only after rigorously confirming it, saying so publicly, judging overall risk won't meaningfully rise, and staying more protective than the rival.", "we keep our safeguards at a level more protective than the other AI developer"],
       "decision-makers": [2, "The Safety Advisory Group recommends; the CEO or a delegate decides; a Board committee can reverse decisions. But leadership appoints the group and can decide without it.", "OpenAI Leadership can also make decisions without the SAG’s participation"],
@@ -270,11 +270,63 @@ RSP.labs = [
         ["new", "pause-commitment", "First version, called the Frontier AI Framework: stop development at Critical; do not release at High."],
         ["new", "risk-coverage", "Covered cybersecurity and chemical and biological risks only."] ] }
     ]
+  },
+  {
+    id: "xai", name: "xAI", policy: "Frontier AI Framework", version: "Jun 2026", date: "2026-06-30",
+    url: "https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf",
+    gist: "Rewritten three times since 2025 and now modelled on the EU's AI Code of Practice. The June 2026 version adds harmful manipulation and a stronger security goal, but drops every numeric threshold and named benchmark, and most of its earlier public reporting and whistleblower promises. It has no version number or change log.",
+    cells: {
+      "risk-coverage": [3, "Four risk domains: chemical, biological, radiological and nuclear weapons; offensive cyber; loss of control; and harmful manipulation (added in 2026). AI speeding up AI research is not a separate domain.", "four primary risk domains where significant or severe outcomes are most likely to emerge in current and future systems: CBRN Risks, Offensive Cybersecurity Risks, Loss of Control Risks and Harmful Manipulation Risks"],
+      "threshold-clarity": [1, "No danger lines are defined. The 2025 versions had two numbers (restricted biology questions answered less than 1 in 20 times; dishonest less than half the time on the MASK test). The 2026 version refers to 'risk tiers' without saying what they are.", "In assessing whether to accept residual risk, we review the risk tiers for each systemic risk category and incorporate appropriate safety margins."],
+      "early-warning": [0, "Not addressed: no early-warning level below a danger line."],
+      "deployment-safeguards": [2, "Names safety training, system prompts, weapons-topic classifiers and tiered access for trusted partners, but only 'as appropriate', and says the approach may change.", "we continue to design and deploy the following safeguards into our models, as appropriate"],
+      "weight-security": [2, "A yearly-reviewed 'Security Goal' naming the attackers to stop, including state-sponsored actors and insiders, built on the NIST 800-171 standard, plus protection against copying the model through its outputs. Not tied to danger levels.", "xAI will maintain a documented Security Goal that identifies the threat actors against which mitigations are designed to protect against, including sophisticated non-state actors, insider threats, state-sponsored actors and other foreseeable actors."],
+      "internal-use": [1, "Internal use counts only as a trigger for re-testing if it 'materially' increases risk. The December 2025 promise to review risks like oversight evasion before wide internal rollout was dropped.", "if the model’s use or integrations into xAI’s systems materially increase risk"],
+      "eval-triggers": [2, "A full risk assessment at least once a year, plus smaller checks when an updated model ships, after a serious incident, when internal integration raises risk, or when the basis for accepting risk changes.", "xAI will conduct a full systemic risk assessment and mitigation process of our frontier models at least once a year."],
+      "elicitation": [1, "Promises 'state-of-the-art' evaluations and sandboxed agent red-teaming, but nothing about testing without safety refusals or at full strength.", "xAI conducts state-of-the-art model evaluations relevant to the systemic risk to assess the model’s capabilities, propensities, affordances, and/or effects"],
+      "external-testing": [1, "Mentions 'human expert red-teaming' and expert interviews, but no longer names outside testers. Earlier versions cited independent third-party cyber assessments and partners such as SecureBio, NIST and RAND.", "we also take into account additional evidence to validate the findings of evaluations, such as human expert red-teaming"],
+      "pause-commitment": [2, "Commits to go ahead with development only if risks are judged 'acceptable', but never defines acceptable: the final call is 'an overall judgment'.", "xAI will only proceed with the development, the making available on the market, and/or the use of the model, if the systemic risks stemming from the model are determined to be acceptable."],
+      "deploy-gate": [2, "Risk evaluations are a precondition for public release, and risks must be judged acceptable first. With no defined thresholds, xAI decides what passes.", "These evaluations are performed precedent to the wider deployment of our models, and are a precondition for release of our models for public use."],
+      "competitor-clause": [0, "Not addressed: no rule for what happens if competitors release riskier models."],
+      "decision-makers": [1, "Assigns unnamed 'risk owners'. No named executive, safety officer or board role.", "we integrate the approach of designating risk owners, including assigning responsibility for proactively mitigating identified risks"],
+      "external-review": [0, "Not addressed: only internal legal and compliance reviews. The 2025 offer of unredacted versions to vetted outside red teams was dropped."],
+      "public-reporting": [1, "Assessment results are 'documented' internally, and incident reports go to authorities when the law requires. The 2025 list of things it might publish (benchmark results, adherence reviews) was dropped.", "When reportable under applicable laws and regulations, xAI will provide the relevant authorities with a copy of the incident report within the required deadlines"],
+      "whistleblowing": [1, "Lists 'employee escalation' as a way incidents are spotted. Earlier versions promised anonymous reporting of non-compliance, protection from retaliation, and whistleblower protections; these are gone."],
+      "change-process": [1, "Reviewed 'periodically'. The 2026 version replaced the previous one without a version number, change log or stated approver.", "We will review this Framework periodically, and expect significant changes as the capabilities of our models expand."]
+    },
+    versions: [
+      { v: "Jun 2026", date: "2026-06-30", url: "https://media.x.ai/v1/website/xai-frontier-artificial-intelligence-framework-30-june-2026-f1f0c916.pdf", changes: [
+        ["weaker", "threshold-clarity", "Dropped both numeric thresholds and the list of named benchmarks."],
+        ["new", "risk-coverage", "Added harmful manipulation as a risk domain, following the EU's AI Code of Practice."],
+        ["stronger", "weight-security", "Added a yearly-reviewed Security Goal covering state-sponsored attackers and insiders, based on NIST 800-171. Previously only 'a motivated non-state actor'."],
+        ["stronger", "eval-triggers", "Added a full risk assessment at least yearly, with defined triggers for re-testing."],
+        ["stronger", "deploy-gate", "Made evaluations a precondition for release, and dropped the line that benefits may outweigh the risks a benchmark shows."],
+        ["new", "pause-commitment", "Added a commitment to proceed with development only if risks are judged acceptable."],
+        ["weaker", "whistleblowing", "Dropped anonymous non-compliance reporting with anti-retaliation protection, and the whistleblower protections statement."],
+        ["weaker", "public-reporting", "Dropped the list of information it may publish, such as benchmark results and adherence reviews."],
+        ["weaker", "external-review", "Dropped the offer of unredacted versions to vetted external red teams and government agencies."],
+        ["weaker", "internal-use", "Dropped the review of risks like oversight evasion before wide internal rollout."],
+        ["weaker", "external-testing", "Dropped references to third-party assessments and named outside partners."],
+        ["mixed", "change-process", "Replaced the previous version without a version number or change log."] ] },
+      { v: "Dec 2025", date: "2025-12-30", url: "https://data.x.ai/2025-12-31-xai-frontier-artificial-intelligence-framework.pdf", changes: [
+        ["mixed", "risk-coverage", "Renamed 'Frontier AI Framework' and aligned with California's frontier AI law (SB 53), adopting its definition of catastrophic risk."],
+        ["new", "internal-use", "Added a review of catastrophic risks such as oversight evasion before wide internal rollout."],
+        ["stronger", "weight-security", "Named specific protections: encrypted model weights, role-based access and real-time monitoring."],
+        ["stronger", "decision-makers", "Made risk owners responsible for periodic audits of framework implementation."],
+        ["stronger", "change-process", "Committed to update the framework before major new capabilities launch and after incidents."] ] },
+      { v: "Aug 2025", date: "2025-08-20", url: "https://data.x.ai/2025-08-20-xai-risk-management-framework.pdf", changes: [
+        ["new", "threshold-clarity", "Final Risk Management Framework with two numeric thresholds: restricted biology and chemistry questions answered less than 1 in 20 times; dishonest less than half the time on MASK."],
+        ["new", "whistleblowing", "Promised anonymous reporting of non-compliance with protection from retaliation."],
+        ["new", "public-reporting", "Listed information it may publish, including benchmark results on major releases."] ] },
+      { v: "Draft", date: "2025-02-10", changes: [
+        ["new", "risk-coverage", "First published as a draft Risk Management Framework, covering malicious use and loss of control."] ] }
+    ]
   }
 ];
 
 /* Why each dimension exists, and when it was added to this framework. */
 RSP.frameworkLog = [
+  ["2026-12-05", "Added xAI (Frontier AI Framework, June 2026) and scored it on all 17 dimensions. None of its commitments went beyond an existing bar, so no dimension was added."],
   ["2026-12-05", "Rebuilt the framework on METR's five components, with 17 dimensions defined by the best current practice. Re-scored against Anthropic RSP 3.4, OpenAI Preparedness Framework 2, Google DeepMind FSF 3.1 and Meta MSSF 2.1."],
   ["2026-12-05", "Added 'If rivals race ahead' (Response) because Anthropic v3.0 and OpenAI v2 now write competitor behaviour into their rules."],
   ["2026-12-05", "Added 'AI used inside the lab' (Protections) because Anthropic v3.0, Google DeepMind v3.0 and Meta v2.1 all added internal-use requirements."],

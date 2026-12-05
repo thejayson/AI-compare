@@ -8,7 +8,7 @@ A public website that explains AI labs' Responsible Scaling Policies (RSPs) to p
 |---|---|
 | 1. RSPs are long and full of jargon | Each journey teaches only three ideas, in plain words with an everyday example. Every term opens a definition when tapped, backed by a searchable glossary. |
 | 2. It's hard for everyday users to relate to them | The site starts from **what worries you** (five personas), not from the documents. Reflection questions and CivAI-style role-play scenarios make the ideas personal. |
-| 3. Nobody compares RSPs | Comparison is built into every journey, and a full grid scores every lab against **the bar**: the most any of the four policies does. That shows gaps, not just differences. |
+| 3. Nobody compares RSPs | Comparison is built into every journey, and a full grid scores every lab against **the bar**: the most any of the five policies does. That shows gaps, not just differences. |
 | 4. AI Lab Watch's risk-assessment page is no longer maintained | One data file, a version history per lab, a framework change log, verified quotes, and a review date on every page. |
 
 ## The user journey
@@ -76,6 +76,19 @@ Each lab has `versions: [{v, date, url, changes: [[direction, dimensionId, text]
 | OpenAI | Preparedness Framework 2 (15 Apr 2025) | still current |
 | Google DeepMind | Frontier Safety Framework 3.1 (17 Apr 2026) | newer than the 2.0 link we started from |
 | Meta | Superintelligence Scaling Framework 2.1 (2 Oct 2026) | renamed from Advanced AI Scaling Framework v2 |
+| xAI | Frontier AI Framework (30 Jun 2026, no version number) | replaced the Aug 2025 Risk Management Framework, by way of a Dec 2025 edition |
+
+## Monitoring for new versions
+
+A weekly scheduled task checks each lab's policy page for a new version. When it finds one, it reads the new document, compares it with the version on the site, tags the changes, rescores, adds a dimension if the new version goes beyond an existing bar, checks quotes with `tools/verify-quotes.js`, and opens a pull request for review. `js/data.js` records the URL of each current version; the sources it checks are:
+
+| Lab | Where new versions appear |
+|---|---|
+| Anthropic | anthropic.com/responsible-scaling-policy (PDFs on assets.claude.com) |
+| OpenAI | openai.com/safety (Preparedness Framework PDFs on cdn.openai.com) |
+| Google DeepMind | deepmind.google/discover/blog and the Frontier Safety Framework page |
+| Meta | ai.meta.com and research.meta.ai |
+| xAI | x.ai/safety (PDFs on data.x.ai and media.x.ai) |
 
 ## Scenario design
 
@@ -89,4 +102,4 @@ Hazard placard and inspection report: signal yellow, near-black ink, safety red.
 
 - An independent second reviewer checks every score, then `RSP.status` is set to `"checked"`.
 - Usability test with 5 or more non-experts, each completing one journey.
-- More labs (xAI, Microsoft, Amazon), and a separate "does the lab follow it?" track.
+- More labs (Microsoft, Amazon), and a separate "does the lab follow it?" track.

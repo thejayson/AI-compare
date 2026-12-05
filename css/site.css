@@ -368,7 +368,11 @@ table.tally th,table.tally td{padding:8px 14px;border-bottom:1px solid var(--lin
   .stepper li.now{flex:3}
 }
 @media(max-width:600px){
-  table.cmpj,table.fw{min-width:0;border-spacing:3px}
+  table.cmpj,table.fw{min-width:0;border-spacing:2px;table-layout:fixed}
+  table.cmpj th:first-child,table.fw th:first-child{width:25%}
+  table.cmpj thead th span,table.fw thead th span{display:none}
+  table.cmpj thead th,table.fw thead th{font-size:10.5px;letter-spacing:-.02em;padding:2px 1px}
+  table.fw tr.grp th{width:auto}
   table.cmpj tbody th span{display:none}
   table.cmpj th,table.fw th{font-size:12px}
   .cellj span,.cell .cl{display:none}

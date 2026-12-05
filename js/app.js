@@ -30,6 +30,8 @@ const fmtDate = iso => { const [y, m, d] = iso.split("-").map(Number); return ne
 const cell = (lab, dim) => lab.cells[dim] || [0, "Not yet scored for this dimension.", null];
 const leaders = dim => { const top = Math.max(...D.labs.map(l => cell(l, dim)[0])); return D.labs.filter(l => cell(l, dim)[0] === top && top > 0); };
 const allChanges = () => D.labs.flatMap(l => (l.versions || []).flatMap(v => v.changes.map(c => ({ lab: l, v, dir: c[0], dim: c[1], text: c[2] })))).sort((a, b) => b.v.date.localeCompare(a.v.date));
+const names = () => D.labs.map(l => l.name).join(", ").replace(/, ([^,]+)$/, " and $1");
+const ver = v => /^\d/.test(v) ? "v" + v : v;
 const DIR = { stronger: "Stronger", weaker: "Weaker", new: "New", mixed: "Changed" };
 const tag = d => `<span class="tag t-${d}">${DIR[d]}</span>`;
 const changeRow = c => `<li class="chg"><div class="chg-m">${tag(c.dir)}<span class="small muted">${fmtDate(c.v.date)}</span></div><div><b>${c.lab.name} ${esc(c.v.v)}</b>${c.dim && dimById[c.dim] ? ` · <a href="#dim-${c.dim}">${dimById[c.dim].short}</a>` : ""}<br>${esc(c.text)}</div></li>`;
@@ -86,11 +88,11 @@ function journey(id, phase) {
     const g = dimById[j.guess], lead = leaders(j.guess);
     const gaps = D.labs.map(l => ({ l, weak: j.dims.filter(d => cell(l, d)[0] <= 1) })).filter(x => x.weak.length);
     const changes = allChanges().filter(c => j.dims.includes(c.dim)).slice(0, 8);
-    app.innerHTML = head(2, "How the four labs compare on your worry", "Each question is measured against <b>the bar</b>: the best practice found in any of the four policies. So you see the gaps, not just the differences.") +
+    app.innerHTML = head(2, `How the ${D.labs.length} labs compare on your worry`, `Each question is measured against <b>the bar</b>: the best practice found in any of the ${D.labs.length} policies. So you see the gaps, not just the differences.`) +
       `<section class="band" style="padding-top:0"><div class="wrap">
       <div class="guess box" id="guess"><h3>Quick guess: which lab's policy sets the bar on "${g.short.toLowerCase()}"?</h3><p class="small muted">${g.q}</p>
         <div class="opts row">${D.labs.map(l => `<button type="button" class="opt" data-lab="${l.id}">${l.name}</button>`).join("")}</div><div class="out" aria-live="polite"></div></div>
-      <div class="scroll"><table class="cmpj"><thead><tr><th scope="col">Question</th>${D.labs.map(l => `<th scope="col"><a href="#lab-${l.id}">${l.name}</a><span class="small muted">v${esc(l.version)}</span></th>`).join("")}</tr></thead>
+      <div class="scroll"><table class="cmpj"><thead><tr><th scope="col">Question</th>${D.labs.map(l => `<th scope="col"><a href="#lab-${l.id}">${l.name}</a><span class="small muted">${esc(ver(l.version))}</span></th>`).join("")}</tr></thead>
       <tbody>${j.dims.map(d => `<tr><th scope="row"><a href="#dim-${d}">${dimById[d].short}</a><span class="small muted">${dimById[d].q}</span></th>${D.labs.map(l => `<td><button type="button" class="cellj s${cell(l, d)[0]}" data-lab="${l.id}" data-dim="${d}" aria-expanded="false">${sym(cell(l, d)[0])}<span>${D.scores[cell(l, d)[0]].label}</span></button></td>`).join("")}</tr>
         <tr class="drow" hidden><td colspan="${D.labs.length + 1}"></td></tr>`).join("")}</tbody></table></div>
       <p class="small muted">Select any square for the details and the policy's own words.</p>
@@ -136,7 +138,7 @@ function journey(id, phase) {
     const r1 = app.querySelector("#r1"), r2 = app.querySelector("#r2"), r3 = app.querySelector("#r3"), msg = app.querySelector("#msg");
     const draft = () => {
       const d = dimById[r2.value], weakest = D.labs.reduce((a, l) => cell(l, d.id)[0] < cell(a, d.id)[0] ? l : a, D.labs[0]);
-      return `Hello,\n\nI've been comparing the published safety policies of Anthropic, OpenAI, Google DeepMind and Meta. On "${d.q}", ${weakest.name}'s current policy (version ${weakest.version}) looks weakest: ${strip(cell(weakest, d.id)[1])}\n\nThe strongest policies already do this: ${d.bar}\n\n${r3.value.trim() ? r3.value.trim() + "\n\n" : ""}I'd like to see every frontier AI company meet that bar, and to have it checked independently.\n\nThank you.`;
+      return `Hello,\n\nI've been comparing the published safety policies of ${names()}. On "${d.q}", ${weakest.name}'s current policy (${ver(weakest.version)}) looks weakest: ${strip(cell(weakest, d.id)[1])}\n\nThe strongest policies already do this: ${d.bar}\n\n${r3.value.trim() ? r3.value.trim() + "\n\n" : ""}I'd like to see every frontier AI company meet that bar, and to have it checked independently.\n\nThank you.`;
     };
     const save = () => { st.surprised = r1.value; st.gap = r2.value; st.why = r3.value; jsave(id, st); };
     msg.value = st.msg || draft();
@@ -163,7 +165,7 @@ function journey(id, phase) {
       ${st.gap ? `<p><b>The gap that matters most to you:</b> ${dimById[st.gap].short}${st.why ? `. ${esc(st.why)}` : ""}</p>` : ""}
       ${st.actions.length ? `<p><b>You'll do today:</b></p><ul>${st.actions.map(k => `<li>${esc(actions[k][0])}</li>`).join("")}</ul>` : `<p>You didn't pick an action yet. <a href="#j-${id}-reflect">Choose one</a>; it only takes a minute.</p>`}
       <button type="button" class="btn" id="cpsum" data-label="Copy my reflection" style="border-color:var(--sign-ink);background:var(--sign-ink);color:var(--sign)">Copy my reflection</button></div>
-    <h2 style="margin-top:40px">Explore another worry</h2><p class="muted">Each journey looks at different parts of the same four policies.</p>
+    <h2 style="margin-top:40px">Explore another worry</h2><p class="muted">Each journey looks at different parts of the same ${D.labs.length} policies.</p>
     ${personaCards()}
     <p class="small" style="margin-top:20px">Or go deeper: <a href="#framework">the full comparison</a> · <a href="#changes">what changed in each policy</a> · <a href="#scenarios">all scenarios</a></p></div></section>`;
   app.querySelector("#cpsum").addEventListener("click", e => copy(summary, e.currentTarget));
@@ -174,7 +176,7 @@ function detail(l, dimId) {
   const d = dimById[dimId], [n, t, q] = cell(l, dimId), lead = leaders(dimId);
   const ch = allChanges().filter(c => c.lab.id === l.id && c.dim === dimId);
   return `<div class="det"><h3>${l.name}: ${d.short}</h3>${chip(n)}<p>${fmt(t)}</p>
-    ${q ? `<blockquote>“${esc(q)}”<cite>${l.policy} v${esc(l.version)} · <a href="${esc(l.url)}" rel="noopener">source</a></cite></blockquote>` : `<p class="small"><a href="${esc(l.url)}" rel="noopener">Read the source: ${l.policy} v${esc(l.version)}</a></p>`}
+    ${q ? `<blockquote>“${esc(q)}”<cite>${l.policy} ${esc(ver(l.version))} · <a href="${esc(l.url)}" rel="noopener">source</a></cite></blockquote>` : `<p class="small"><a href="${esc(l.url)}" rel="noopener">Read the source: ${l.policy} ${esc(ver(l.version))}</a></p>`}
     <p class="small"><b>The bar</b> (${lead.map(x => x.name).join(", ") || "none yet"}): ${esc(d.bar)}</p>
     ${ch.length ? `<p class="small"><b>History:</b></p><ul class="chgs">${ch.map(changeRow).join("")}</ul>` : ""}
     <p class="small"><a href="#dim-${d.id}">Every lab on this question</a> · <a href="#lab-${l.id}">All of ${l.name}'s policy</a></p></div>`;
@@ -185,7 +187,7 @@ function home() {
   app.innerHTML = fmt(`
   <section class="band sign hero"><div class="wrap">
     <h1>What worries you most about AI?</h1>
-    <p class="lede">Anthropic, OpenAI, Google DeepMind and Meta have each published a {{rsp|safety policy}} for when their AI gets dangerous. Pick a worry, and in about 10 minutes you'll learn the key ideas, see how the four policies compare, and decide what to do next.</p>
+    <p class="lede">${names()} have each published a {{rsp|safety policy}} for when their AI gets dangerous. Pick a worry, and in about 10 minutes you'll learn the key ideas, see how the ${D.labs.length} policies compare, and decide what to do next.</p>
     ${personaCards()}
   </div></section>
 
@@ -204,7 +206,7 @@ function home() {
   </div></section>
 
   <section class="band" style="padding-top:0"><div class="wrap two">
-    <section><h2>The landscape at a glance</h2><p class="muted">17 questions in METR's five parts of a good policy. Each lab is measured against the best practice found in any of the four.</p>
+    <section><h2>The landscape at a glance</h2><p class="muted">17 questions in METR's five parts of a good policy. Each lab is measured against the best practice found in any of the ${D.labs.length}.</p>
       ${snapshot()}<p class="small"><a href="#framework">Open the full comparison</a></p></section>
     <section><h2>Policies keep changing</h2><p class="muted">The latest changes, tagged by whether they made a policy stronger or weaker.</p>
       <ul class="chgs">${allChanges().slice(0, 6).map(changeRow).join("")}</ul><p class="small"><a href="#changes">See every version</a></p></section>
@@ -223,7 +225,7 @@ function tripwire() {
   const states = {
     low: ["Release normally", "Tests show this model is well below the early-warning line. It ships with standard protections, and testing continues on the next one.", "#2b2b2b"],
     warn: ["Early warning: get ready", "Not dangerous yet, but the next model could jump past the line. Test harder now and have stronger safeguards ready before they're needed.", "#c98a00"],
-    over: ["Danger line crossed: protect or pause", "The policy now calls for stronger safeguards and security before release. Whether the lab must stop if they aren't ready differs a lot between the four policies.", "#d4211a"]
+    over: ["Danger line crossed: protect or pause", "The policy now calls for stronger safeguards and security before release. Whether the lab must stop if they aren't ready differs a lot between the policies.", "#d4211a"]
   };
   const s = document.getElementById("tripsvg"), fig = document.getElementById("tripfig"), gen = document.getElementById("gen");
   const draw = () => {
@@ -260,7 +262,7 @@ function framework() {
   let comp = "all", gapsOnly = false, sel = null;
   app.innerHTML = `<section class="band"><div class="wrap">
     <h1>The full comparison</h1>
-    <p class="lede">Rows are ${D.dimensions.length} questions grouped into METR's five parts of a good policy. Each question is defined by <b>the bar</b>: the most any of the four policies does. Every other lab is measured against it.</p>
+    <p class="lede">Rows are ${D.dimensions.length} questions grouped into METR's five parts of a good policy. Each question is defined by <b>the bar</b>: the most any of the ${D.labs.length} policies does. Every other lab is measured against it.</p>
     ${missing.length ? `<p class="warnbox">New dimension still being scored for: ${missing.map(esc).join(", ")}.</p>` : ""}
     <ul class="legend">${[3, 2, 1, 0].map(n => `<li>${chip(n)} <span class="muted">${D.scores[n].desc}</span></li>`).join("")}</ul>
     <div class="filters row" role="group" aria-label="Filter">
@@ -269,10 +271,10 @@ function framework() {
       <label class="tog"><input type="checkbox" id="gaps"> Show only gaps</label>
     </div>
     <div class="land">
-      <div class="scroll"><table class="fw"><thead><tr><th scope="col">Question</th>${D.labs.map(l => `<th scope="col"><a href="#lab-${l.id}">${l.name}</a><span class="small muted">v${esc(l.version)}</span></th>`).join("")}</tr></thead><tbody id="fwb"></tbody></table></div>
+      <div class="scroll"><table class="fw"><thead><tr><th scope="col">Question</th>${D.labs.map(l => `<th scope="col"><a href="#lab-${l.id}">${l.name}</a><span class="small muted">${esc(ver(l.version))}</span></th>`).join("")}</tr></thead><tbody id="fwb"></tbody></table></div>
       <aside class="detail" id="detail" aria-live="polite"></aside>
     </div>
-    <p class="small muted">Scored against: ${D.labs.map(l => `<a href="${esc(l.url)}" rel="noopener">${l.policy.startsWith(l.name) ? "" : l.name + " "}${l.policy} v${esc(l.version)}</a> (${fmtDate(l.date)})`).join(" · ")}. <a href="#about">How this framework works</a>.</p>
+    <p class="small muted">Scored against: ${D.labs.map(l => `<a href="${esc(l.url)}" rel="noopener">${l.policy.startsWith(l.name) ? "" : l.name + " "}${l.policy} ${esc(ver(l.version))}</a> (${fmtDate(l.date)})`).join(" · ")}. <a href="#about">How this framework works</a>.</p>
   </div></section>`;
   const body = app.querySelector("#fwb"), det = app.querySelector("#detail");
   const render = () => {
@@ -305,7 +307,7 @@ function dim(id) {
     <div class="barbox"><b>The bar</b><p>${esc(d.bar)}</p><p class="small">Set by ${lead.map(l => l.name).join(" and ") || "no lab yet"}. ${esc(d.origin)}</p></div>
     <p class="small muted">Part of METR's "${c.name}" component: "${esc(c.q)}"</p>
     <div class="dims">${D.labs.map(l => { const [n, t, q] = cell(l, id); return `<div class="dim">
-      <div><b><a href="#lab-${l.id}">${l.name}</a></b><div class="dq">${l.policy} v${esc(l.version)}</div></div><div>${chip(n)}</div>
+      <div><b><a href="#lab-${l.id}">${l.name}</a></b><div class="dq">${l.policy} ${esc(ver(l.version))}</div></div><div>${chip(n)}</div>
       <div><p style="margin:0">${fmt(t)}</p>${q ? `<blockquote>“${esc(q)}”<cite><a href="${esc(l.url)}" rel="noopener">Source</a></cite></blockquote>` : ""}</div></div>`; }).join("")}</div>
     ${ch.length ? `<h2 style="margin-top:32px">How this has changed over time</h2><ul class="chgs">${ch.map(changeRow).join("")}</ul>` : ""}
     <p class="row small" style="margin-top:16px">${D.dimensions.filter(x => x.id !== id).map(x => `<a href="#dim-${x.id}">${x.short}</a>`).join("")}</p>
@@ -318,12 +320,12 @@ function lab(id) {
   app.innerHTML = `<section class="band"><div class="wrap">
     <p class="small"><a href="#framework">Comparison</a> / ${l.name}</p>
     <div class="labhead"><div><h1>${l.name}: ${l.policy}</h1>
-      <div class="facts"><span>Current version ${esc(l.version)}, ${fmtDate(l.date)}</span><span>${(l.versions || []).length} versions since ${l.versions ? l.versions[l.versions.length - 1].date.slice(0, 4) : ""}</span><span>Sets the bar on ${sc.filter(x => x === 3).length} of ${sc.length} questions · ${sc.filter(x => x <= 1).length} gaps</span></div></div>
+      <div class="facts"><span>Current version: ${/^\d/.test(l.version) ? esc(l.version) + ", " : ""}${fmtDate(l.date)}</span><span>${(l.versions || []).length} versions since ${l.versions ? l.versions[l.versions.length - 1].date.slice(0, 4) : ""}</span><span>Sets the bar on ${sc.filter(x => x === 3).length} of ${sc.length} questions · ${sc.filter(x => x <= 1).length} gaps</span></div></div>
       <div class="row"><a class="btn ghost" href="${esc(l.url)}" rel="noopener">Read the source</a></div></div>
     <p class="lede">${fmt(l.gist)}</p>
     <div class="two lab2">
       <section><h2>Against the bar</h2>${D.components.map(c => `<h3 class="ch">${c.name}</h3><ul class="mini">${D.dimensions.filter(d => d.comp === c.id).map(d => `<li><a href="#dim-${d.id}">${d.short}</a>${chip(cell(l, d.id)[0])}<p class="small">${fmt(cell(l, d.id)[1])}</p></li>`).join("")}</ul>`).join("")}</section>
-      <section><h2>Version history</h2><p class="small muted">Each version compared with the one before it.</p><ol class="vers">${(l.versions || []).map(v => `<li><div class="vh"><b>Version ${esc(v.v)}</b><span class="small muted">${fmtDate(v.date)}</span>${v.url ? `<a class="small" href="${esc(v.url)}" rel="noopener">document</a>` : ""}</div>
+      <section><h2>Version history</h2><p class="small muted">Each version compared with the one before it.</p><ol class="vers">${(l.versions || []).map(v => `<li><div class="vh"><b>${/^\d/.test(v.v) ? "Version " + esc(v.v) : esc(v.v)}</b><span class="small muted">${fmtDate(v.date)}</span>${v.url ? `<a class="small" href="${esc(v.url)}" rel="noopener">document</a>` : ""}</div>
         <ul>${v.changes.map(c => `<li>${tag(c[0])} ${esc(c[2])}${dimById[c[1]] ? ` <a class="small" href="#dim-${c[1]}">${dimById[c[1]].short}</a>` : ""}</li>`).join("")}</ul></li>`).join("")}</ol></section>
     </div>
   </div></section>`;
@@ -360,7 +362,7 @@ function scenarios() {
   const n = done().length;
   app.innerHTML = `<section class="band"><div class="wrap">
     <h1>Scenarios</h1>
-    <p class="muted">Each takes 3 to 4 minutes. You'll make the call a lab would face, then see what the four real policies say. ${n ? `You've finished ${n} of ${D.scenarios.length}.` : "Start anywhere; Eval day is a good first one."}</p>
+    <p class="muted">Each takes 3 to 4 minutes. You'll make the call a lab would face, then see what the ${D.labs.length} real policies say. ${n ? `You've finished ${n} of ${D.scenarios.length}.` : "Start anywhere; Eval day is a good first one."}</p>
     ${cards()}
   </div></section>`;
 }
@@ -393,7 +395,7 @@ function about() {
         <ul>${D.components.map(c => `<li><b>${c.name}</b>: ${c.plain} <span class="small muted">"${esc(c.q)}"</span></li>`).join("")}</ul>
         <p class="small"><a href="https://metr.org/blog/2023-09-26-rsp/" rel="noopener">METR: Responsible Scaling Policies (2023)</a></p></section>
       <section><h2>2. Questions defined by the best policy</h2>
-        <p>Under each part sit specific questions (now ${D.dimensions.length}). Each is defined by <b>the bar</b>: what the most demanding of the four policies commits to. Every lab is scored against that bar, so the grid highlights gaps, not just differences.</p>
+        <p>Under each part sit specific questions (now ${D.dimensions.length}). Each is defined by <b>the bar</b>: what the most demanding of the ${D.labs.length} policies commits to. Every lab is scored against that bar, so the grid highlights gaps, not just differences.</p>
         <ul>${[3, 2, 1, 0].map(n => `<li>${chip(n)} ${D.scores[n].desc}</li>`).join("")}</ul>
         <p>We score what the current document says, not whether a lab follows it in practice. Every score has a plain summary and, where possible, a word-for-word quote checked against the source.</p></section>
       <section><h2>3. New questions when policies change</h2>
@@ -401,7 +403,7 @@ function about() {
         <h3>Framework change log</h3><ul>${D.frameworkLog.map(([d, t]) => `<li><span class="small muted">${fmtDate(d)}</span> ${esc(t)}</li>`).join("")}</ul></section>
       <section><h2>4. Every version tracked</h2>
         <p>Each lab's version history records what changed and whether it made the policy stronger, weaker, new or just different. See <a href="#changes">What changed</a>.</p>
-        <h3>Current versions compared</h3><ul>${D.labs.map(l => `<li><a href="${esc(l.url)}" rel="noopener">${l.name}: ${l.policy} v${esc(l.version)}</a> <span class="small muted">${fmtDate(l.date)}</span></li>`).join("")}</ul>
+        <h3>Current versions compared</h3><ul>${D.labs.map(l => `<li><a href="${esc(l.url)}" rel="noopener">${l.name}: ${l.policy} ${esc(ver(l.version))}</a> <span class="small muted">${fmtDate(l.date)}</span></li>`).join("")}</ul>
         <p class="small muted">Content last reviewed ${fmtDate(D.reviewed)}. Status: ${D.status === "draft" ? "draft, awaiting an independent second check of every score" : "checked"}.</p></section>
       <section><h2>Credits and limits</h2>
         <p>Built on METR's RSP components. Inspired by the landscape view of AI Lab Watch and the interactive demos of CivAI. Not affiliated with any AI lab. Scenarios use a fictional company, Lumen Labs, and illustrative numbers. Summaries simplify; always check the source before quoting.</p></section>
@@ -473,7 +475,7 @@ function scenario(id) {
     }
     if (st.type === "compare") {
       const d = dimById[st.dim];
-      return add(`<div class="box"><h3 style="font-size:20px">${st.q}</h3><p class="small muted">Score shown: ${d ? d.short : ""}, against the best of the four policies</p><div class="cmp">${D.labs.map(l => `<div class="cr"><div><b><a href="#lab-${l.id}">${l.name}</a></b><br>${chip(cell(l, st.dim)[0])}</div><div>${fmt(st.rows[l.id] || "")}</div></div>`).join("")}</div></div>`);
+      return add(`<div class="box"><h3 style="font-size:20px">${st.q}</h3><p class="small muted">Score shown: ${d ? d.short : ""}, against the best of the ${D.labs.length} policies</p><div class="cmp">${D.labs.map(l => `<div class="cr"><div><b><a href="#lab-${l.id}">${l.name}</a></b><br>${chip(cell(l, st.dim)[0])}</div><div>${fmt(st.rows[l.id] || "")}</div></div>`).join("")}</div></div>`);
     }
     if (st.type === "takeaway") {
       const idx = D.scenarios.indexOf(sc), nx = D.scenarios[(idx + 1) % D.scenarios.length];

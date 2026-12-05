@@ -37,7 +37,8 @@ RSP.scenarios = [
           anthropic: "Version 3 keeps its ASL-3 protections as a floor. A Risk Report must argue that benefits justify the remaining risk, approved by the CEO and Responsible Scaling Officer.",
           openai: "If rated High in biology, safeguards must 'sufficiently minimize' the risk before release, reviewed by the Safety Advisory Group. Leadership decides.",
           gdm: "Passing an alert threshold triggers a response plan. At a Critical level, a safety case is reviewed, and the 'acceptable risk' judgement weighs what rival models can already do.",
-          meta: "If the model could 'substantially contribute' to a threat scenario (High), it ships only once mitigations are validated to bring risk down to moderate."
+          meta: "If the model could 'substantially contribute' to a threat scenario (High), it ships only once mitigations are validated to bring risk down to moderate.",
+          xai: "No danger line to compare against: since June 2026 the framework has no numeric thresholds. Evaluations are a precondition for release, and xAI judges whether the risk is acceptable."
         } },
       { type: "quiz", q: "Why do policies set an early-warning line below the real danger line?",
         options: ["To make models look safer in public reports", "Because each new model can jump further than expected, so you need time to prepare", "Because the danger line is only a suggestion"],
@@ -75,7 +76,8 @@ RSP.scenarios = [
           anthropic: "Keeps ASL-3 protections: classifiers that block weapons help, trusted-user access, red-teaming, bug bounties and threat intelligence.",
           openai: "Safeguards must be shown to work through robustness to jailbreaks, usage monitoring or trusted access. The listed examples are illustrative.",
           gdm: "Mitigations are chosen when a danger level is reached and backed by a safety case reviewed before launch.",
-          meta: "'Adaptive' mitigations validated before release. For open-weight models, the framework notes that attackers can 'fine-tune refusal behavior away'."
+          meta: "'Adaptive' mitigations validated before release. For open-weight models, the framework notes that attackers can 'fine-tune refusal behavior away'.",
+          xai: "Safety training, system prompts and classifiers on weapons topics, applied 'as appropriate'. Grok is also watched in public on X so problems can be fixed quickly."
         } },
       { type: "quiz", q: "Why do labs use a separate classifier instead of relying only on the model's own training?",
         options: ["Classifiers are cheaper than training", "Defence in depth: if a trick fools one layer, another can still catch it", "Models can't be trained to refuse"],
@@ -111,7 +113,8 @@ RSP.scenarios = [
           anthropic: "ASL-3 security against most attackers; since 2025 it excludes sophisticated insiders. State-level security (RAND SL4) appears only as an industry recommendation.",
           openai: "A required list of security practices for High models (zero trust, least privilege, multi-factor login), without naming which attackers it must stop.",
           gdm: "Maps each danger level to a RAND security level (SL2+ for misuse, up to SL4 for AI research), but also counts security as 'adequate' if it matches similar models.",
-          meta: "Heightened access controls for Critical models 'insofar as is technically feasible and commercially practicable'; many models are released openly."
+          meta: "Heightened access controls for Critical models 'insofar as is technically feasible and commercially practicable'; many models are released openly.",
+          xai: "A Security Goal naming state-sponsored attackers and insiders, encrypted weights and access controls, plus defences against copying the model through its outputs."
         } },
       { type: "quiz", q: "Why does model security matter to someone who just uses chatbots?",
         options: ["It doesn't; it only affects the company's profits", "Because a stolen model can be used with all its safety protections stripped off", "Because stolen models run slower"],
@@ -155,7 +158,8 @@ RSP.scenarios = [
           anthropic: "Yes: Risk Reports must cover internal models that could pose misalignment or AI R&D risks, with an extra public analysis within 30 days of finding one.",
           openai: "Partly: AI self-improvement is tracked, and Critical models need safeguards during development. Sandbagging is a research category.",
           gdm: "Partly: high-risk internal use of AI-research-capable models needs a safety case, but misuse mitigations apply only to external release.",
-          meta: "Partly: internal-use risk reports go to relevant authorities, and v2.1 adds containment requirements during training."
+          meta: "Partly: internal-use risk reports go to relevant authorities, and v2.1 adds containment requirements during training.",
+          xai: "Barely: internal integration only triggers re-testing if it 'materially' raises risk. A 2025 promise to check for oversight evasion before internal rollout was dropped."
         } },
       { type: "quiz", q: "Why do some policies cover models used only inside the lab?",
         options: ["They don't need to; only public releases matter", "Because powerful AI doing the lab's own research carries risks even if the public never touches it", "To keep it secret from competitors"],
@@ -163,7 +167,7 @@ RSP.scenarios = [
       { type: "takeaway", points: [
           "The quietest risk is AI speeding up AI faster than humans can check it.",
           "Tests assume models try their best. Sandbagging breaks that assumption.",
-          "All four policies now touch on this, but how much they commit to varies widely."
+          "All five policies now touch on this, but how much they commit to varies widely."
         ], dims: ["internal-use", "elicitation"] }
     ]
   },
@@ -189,7 +193,8 @@ RSP.scenarios = [
           anthropic: "If clearly in the lead, it will delay until it can argue risk is contained. Relying on 'others are doing it too' requires Board and Long-Term Benefit Trust approval.",
           openai: "May relax only after rigorously confirming a rival's release, acknowledging it publicly, judging overall risk won't meaningfully rise, and staying more protective.",
           gdm: "Weighs what rival models already allow in everyday risk decisions, without needing to announce it.",
-          meta: "Not addressed."
+          meta: "Not addressed.",
+          xai: "Not addressed."
         } },
       { type: "quiz", q: "These policies are voluntary. What actually holds a lab to its policy?",
         options: ["Nothing at all", "A mix: public reputation, employees, board oversight, outside reviewers and, increasingly, laws requiring labs to publish and follow a framework", "International treaties"],

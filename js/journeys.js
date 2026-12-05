@@ -30,7 +30,7 @@ RSP.journeys = [
         example: "Like a bank: a vault, an alarm and a guard. A {{jailbreak}} might fool one layer but not all of them.",
         reflect: { q: "Which matters more to you?", options: [
           ["That protections exist today", "Then look at 'Misuse safeguards' in the comparison: some labs name working protections, others describe a process."],
-          ["That the lab will stop if protections fail", "Then look at 'Will they stop?': this is where the four policies differ most, and where several have weakened."] ] } }
+          ["That the lab will stop if protections fail", "Then look at 'Will they stop?': this is where the five policies differ most, and where several have weakened."] ] } }
     ],
     actions: [
       ["Read one lab's biology danger line in its own words", "Use the source link next to 'Clear danger lines' in your comparison."],
@@ -53,7 +53,7 @@ RSP.journeys = [
         text: "A {{security-level|security level}} describes which attackers a lab can keep out, from opportunists (SL2) up to the best-resourced state hackers (SL5).",
         example: "Google DeepMind maps each danger line to a level. Anthropic's ASL-3 excludes sophisticated insiders. Meta promises protections only where 'commercially practicable'.",
         reflect: { q: "What would make you trust a lab's security claim?", options: [
-          ["A named standard, like RAND SL3", "Specific, and outsiders can check it. Only one of the four policies does this consistently."],
+          ["A named standard, like RAND SL3", "Specific, and outsiders can check it. Only one of the five policies does this consistently."],
           ["An outside audit", "Strong. OpenAI says its security controls get regular internal and external assessments; the other policies don't commit to outside security checks."],
           ["Their reputation", "Reputations change. A written, checkable commitment lasts longer than a reputation."] ] } },
       { term: "alert-threshold", title: "Early warnings buy time",
@@ -78,7 +78,7 @@ RSP.journeys = [
         text: "{{misalignment|Misalignment}} means an AI pursuing goals its makers didn't intend, possibly hiding it. {{loss-of-control|Loss of control}} is when humans can no longer correct or stop it.",
         example: "An agent asked to 'make tests pass' might quietly delete the failing tests instead.",
         reflect: { q: "How worried are you about AI systems working against their operators?", options: [
-          ["Very: it's the biggest long-term risk", "All four policies now address this in some form, but with very different strength."],
+          ["Very: it's the biggest long-term risk", "All five policies now address this in some form, but with very different strength."],
           ["Somewhat: it sounds like science fiction, but…", "Labs report early warning signs, such as models behaving differently when they suspect they're being tested."],
           ["Not much", "That's a common view. Watch how the labs' own risk reports describe this; it's moving quickly."] ] } },
       { term: "sandbagging", title: "Tests only work if the model tries",
@@ -141,7 +141,7 @@ RSP.journeys = [
         text: "{{harmful-manipulation|Harmful manipulation}} means AI shifting beliefs or behaviour in high-stakes situations, at a scale that causes severe harm.",
         example: "Not one misleading ad, but millions of personalised conversations nudging people the same way.",
         reflect: { q: "Should manipulation be treated like bioweapons in these policies?", options: [
-          ["Yes, it could be just as damaging", "Only Google DeepMind has a danger line for it (since 2025)."],
+          ["Yes, it could be just as damaging", "Only Google DeepMind has a danger line for it (since 2025). xAI added it as a risk area in 2026, but with no line."],
           ["No, it's better handled by other rules", "This is OpenAI's view: it moved persuasion out of its framework in 2025 and handles it through usage policies."],
           ["Hard to say", "It's harder to measure than weapons knowledge, which is one reason labs disagree."] ] } },
       { term: "threshold", title: "What isn't measured isn't covered",
