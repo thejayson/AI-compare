@@ -8,6 +8,8 @@
 // Variables (wrangler.toml):
 //   GITHUB_REPO       e.g. "thejayson/ai-safety-promises"
 //   ALLOWED_ORIGINS   comma-separated site origins allowed to post, e.g. "https://aisafetypromises.org"
+//   TURNSTILE_HOSTNAMES  comma-separated hostnames the Turnstile widget may be solved on,
+//                     e.g. "thejayson.github.io". Never list localhost in production.
 
 const TYPES = {
   "wrong-score": { title: "Wrong score", label: "wrong-score" },
@@ -40,6 +42,26 @@ export function buildIssue(f) {
   };
 }
 
+export const TURNSTILE_ACTION = "feedback"; // must match the action the website renders the widget with
+
+// Tokens are single-use: siteverify redeems each one once, so a replayed token fails here.
+export async function verifyTurnstile(token, request, env) {
+  const hostnames = new Set((env.TURNSTILE_HOSTNAMES || "").split(",").map(h => h.trim()).filter(Boolean));
+  if (!env.TURNSTILE_SECRET || hostnames.size === 0) return false;
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
+  const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
+  const ip = request.headers.get("CF-Connecting-IP"); if (ip) body.set("remoteip", ip);
+  let result;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, signal: AbortSignal.timeout(10_000)
+    });
+    if (!r.ok) throw new Error(`siteverify ${r.status}`);
+    result = await r.json();
+  } catch (e) { return false; }
+  return result.success === true && result.action === TURNSTILE_ACTION && hostnames.has(result.hostname);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
@@ -60,14 +82,9 @@ export default {
     if (f.message.length < 10) return json({ error: "Please write a little more (at least 10 characters)." }, 400, c.headers);
     if (f.type === "wrong-score" && !f.lab) return json({ error: "Which lab is the score for?" }, 400, c.headers);
 
-    if (env.TURNSTILE_SECRET) {
-      const form = new FormData();
-      form.append("secret", env.TURNSTILE_SECRET);
-      form.append("response", clean(d.turnstile, 2048));
-      const ip = request.headers.get("CF-Connecting-IP"); if (ip) form.append("remoteip", ip);
-      const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form }).then(r => r.json()).catch(() => ({ success: false }));
-      if (!v.success) return json({ error: "The spam check failed. Please reload the page and try again." }, 400, c.headers);
-    }
+    // Spam check: Cloudflare Turnstile siteverify. Fails closed: no secret, no hostname list,
+    // a missing token or an unreachable siteverify all mean no issue is created.
+    if (!(await verifyTurnstile(d.turnstile, request, env))) return json({ error: "The spam check failed. Please reload the page and try again." }, 403, c.headers);
 
     const issue = buildIssue(f);
     const r = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/issues`, {
