@@ -10,6 +10,6 @@ RSP.config = {
   discussions: "https://github.com/thejayson/ai-safety-promises/discussions/categories/ideas",
   feedback: {
     endpoint: "",
-    turnstileSiteKey: ""
+    turnstileSiteKey: "0x4AAAAAAGheE6LdihswgKME"
   }
 };

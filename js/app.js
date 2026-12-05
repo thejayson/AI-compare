@@ -456,11 +456,17 @@ function feedback(params) {
     $("flreq").textContent = t === "wrong-score" ? "(required)" : "(optional)";
   };
   $("ft").addEventListener("change", sync); sync();
-  let tsToken = "";
+  // Turnstile spam check, rendered explicitly so this widget can be reset after a failed
+  // send (tokens are single-use). The action must match TURNSTILE_ACTION in the Worker.
+  let tsToken = "", tsId = null;
+  const tsReset = () => { tsToken = ""; if (window.turnstile && tsId !== null) window.turnstile.reset(tsId); };
   if (live && F.turnstileSiteKey) {
-    window.onTurnstileLoad = () => window.turnstile && window.turnstile.render("#ts", { sitekey: F.turnstileSiteKey, callback: t => tsToken = t, "expired-callback": () => tsToken = "" });
+    window.onTurnstileLoad = () => {
+      const el = app.querySelector("#ts"); if (!el || !window.turnstile) return;
+      tsId = window.turnstile.render(el, { sitekey: F.turnstileSiteKey, action: "feedback", callback: t => tsToken = t, "expired-callback": () => tsToken = "", "error-callback": () => { tsToken = ""; } });
+    };
     if (window.turnstile) window.onTurnstileLoad();
-    else { const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad"; sc.async = true; document.head.appendChild(sc); }
+    else if (!document.querySelector('script[src^="https://challenges.cloudflare.com/turnstile/"]')) { const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad"; sc.async = true; sc.defer = true; document.head.appendChild(sc); }
   }
   $("fb").addEventListener("submit", async e => {
     e.preventDefault();
@@ -479,16 +485,17 @@ function feedback(params) {
       out.textContent = "GitHub opened in a new tab with your feedback filled in. Sign in there and select Create.";
       return;
     }
-    if (F.turnstileSiteKey && !tsToken) { out.textContent = "Please complete the spam check above."; return; }
+    if (!tsToken) { out.textContent = F.turnstileSiteKey ? "Please complete the spam check above." : "The spam check isn't set up yet, so feedback can't be sent here."; return; }
     $("fbgo").disabled = true; out.textContent = "Sending…";
     try {
       const r = await fetch(F.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: t, lab: l ? l.name : "", question: d ? d.short : "", page, message: msg, source: src, website: $("fw").value, turnstile: tsToken }) });
       const res = await r.json().catch(() => ({}));
       if (!r.ok || !res.ok) throw new Error(res.error || "Couldn't send your feedback right now.");
+      if (window.turnstile && tsId !== null) window.turnstile.remove(tsId);
       app.querySelector(".fbform").innerHTML = `<h1>Thank you</h1><p class="lede">Your feedback has been received and will be checked against the policy text.</p>${res.url ? `<p>It's public here, if you'd like to follow it: <a href="${esc(res.url)}" rel="noopener">${esc(res.url)}</a></p>` : ""}<div class="row"><a class="btn" href="#${esc(page)}">Back to where you were</a><a href="#home">Start a journey</a></div>`;
     } catch (err) {
       out.textContent = err.message; $("fbgo").disabled = false;
-      if (window.turnstile) { window.turnstile.reset("#ts"); tsToken = ""; }
+      tsReset();
     }
   });
 }

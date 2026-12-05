@@ -1,0 +1,57 @@
+# Deploys the feedback relay (worker/) to Cloudflare. See docs/FEEDBACK.md, step 4.
+# Runs when worker/ changes on main, or by hand: Actions tab → "Deploy feedback Worker" → Run workflow.
+#
+# Repository secrets needed (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN    Cloudflare API token using the "Edit Cloudflare Workers" template
+#   CLOUDFLARE_ACCOUNT_ID   from the Cloudflare dashboard (Workers & Pages → Account details)
+#   FEEDBACK_GITHUB_TOKEN   fine-grained GitHub token: this repository only, Issues read and write
+#   TURNSTILE_SECRET        Cloudflare Turnstile secret key
+name: Deploy feedback Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/deploy-feedback-worker.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-feedback-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the Worker
+        run: node worker/test.mjs
+
+      - name: Explain missing setup
+        if: env.HAS_CF_TOKEN != 'true'
+        run: echo "::notice::Skipping deploy. Add the CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, FEEDBACK_GITHUB_TOKEN and TURNSTILE_SECRET repository secrets first (docs/FEEDBACK.md, step 4)."
+
+      - name: Deploy to Cloudflare
+        if: env.HAS_CF_TOKEN == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            GITHUB_TOKEN
+            TURNSTILE_SECRET
+        env:
+          # GitHub doesn't allow repository secrets whose names start with GITHUB_,
+          # so the token is stored as FEEDBACK_GITHUB_TOKEN and renamed here for the Worker.
+          GITHUB_TOKEN: ${{ secrets.FEEDBACK_GITHUB_TOKEN }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
