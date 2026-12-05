@@ -1,4 +1,6 @@
-# AI-compare: Tripwire
+# AI Safety Promises
+
+What AI companies promised to do if their AI gets dangerous, compared. (Repository: AI-compare.)
 
 The responsible scaling policies of Anthropic, OpenAI, Google DeepMind, Meta and xAI, explained and compared for the general public.
 

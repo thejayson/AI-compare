@@ -156,7 +156,7 @@ function journey(id, phase) {
   /* done */
   st.done = true; jsave(id, st);
   const actions = [...j.actions, ...D.generalActions];
-  const summary = `My Tripwire reflection: ${j.title}\n\n${st.surprised ? "What surprised me: " + st.surprised + "\n" : ""}${st.gap ? "The gap that matters most to me: " + dimById[st.gap].short + (st.why ? " (" + st.why + ")" : "") + "\n" : ""}${st.actions.length ? "What I'll do today:\n" + st.actions.map(k => "- " + actions[k][0]).join("\n") : ""}`;
+  const summary = `My reflection on AI safety promises: ${j.title}\n\n${st.surprised ? "What surprised me: " + st.surprised + "\n" : ""}${st.gap ? "The gap that matters most to me: " + dimById[st.gap].short + (st.why ? " (" + st.why + ")" : "") + "\n" : ""}${st.actions.length ? "What I'll do today:\n" + st.actions.map(k => "- " + actions[k][0]).join("\n") : ""}`;
   app.innerHTML = head(4, "Journey complete", "Thanks for spending the time. Here's what you took away.") +
     `<section class="band" style="padding-top:0"><div class="wrap">
     <div class="take"><h2>Your reflection</h2>
@@ -388,7 +388,7 @@ function glossary() {
 function about() {
   app.innerHTML = `<section class="band"><div class="wrap">
     <h1>How this framework works</h1>
-    <p class="lede">Responsible scaling policies are some of the most important documents in AI, and almost nobody reads them. Tripwire compares them in a way that shows where each one falls short, and keeps up as they change.</p>
+    <p class="lede">Responsible scaling policies are some of the most important documents in AI, and almost nobody reads them. This site compares them in a way that shows where each one falls short, and keeps up as they change.</p>
     <div class="about">
       <section><h2>1. Five fixed parts, from METR</h2>
         <p>In 2023 METR (then ARC Evals), which helped originate the idea, described the five parts every good policy needs. They are our fixed top level:</p>

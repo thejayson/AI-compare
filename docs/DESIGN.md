@@ -1,4 +1,4 @@
-# Tripwire: design document
+# AI Safety Promises: design document
 
 A public website that explains AI labs' Responsible Scaling Policies (RSPs) to people who will never read one.
 

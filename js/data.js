@@ -1,4 +1,4 @@
-/* Tripwire comparison framework: all content lives here. Edit, open a pull request, done.
+/* AI Safety Promises comparison framework: all content lives here. Edit, open a pull request, done.
 
    HOW THE FRAMEWORK WORKS
    1. COMPONENTS are METR's five parts of a good RSP (Limits, Protections, Evaluation, Response,
