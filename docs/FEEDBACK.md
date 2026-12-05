@@ -22,7 +22,7 @@ Repository **Settings → General → Features → Discussions**. GitHub creates
 
 ### 2. Create a GitHub token for the Worker
 **GitHub → Settings → Developer settings → Fine-grained personal access tokens → Generate new token**
-- Repository access: **Only select repositories → AI-compare**
+- Repository access: **Only select repositories → ai-safety-promises**
 - Permissions: **Issues: Read and write** (nothing else)
 - Expiry: up to a year. Put a reminder in your calendar to renew it.
 

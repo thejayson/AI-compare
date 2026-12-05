@@ -3,7 +3,7 @@ main = "src/index.js"
 compatibility_date = "2026-12-01"
 
 [vars]
-GITHUB_REPO = "thejayson/AI-compare"
+GITHUB_REPO = "thejayson/ai-safety-promises"
 # Every address the site is served from, comma-separated, with no trailing slash.
 ALLOWED_ORIGINS = "https://thejayson.github.io"
 

@@ -6,8 +6,8 @@
 */
 window.RSP = window.RSP || {};
 RSP.config = {
-  repo: "thejayson/AI-compare",
-  discussions: "https://github.com/thejayson/AI-compare/discussions/categories/ideas",
+  repo: "thejayson/ai-safety-promises",
+  discussions: "https://github.com/thejayson/ai-safety-promises/discussions/categories/ideas",
   feedback: {
     endpoint: "",
     turnstileSiteKey: ""

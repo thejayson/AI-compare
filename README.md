@@ -1,6 +1,8 @@
 # AI Safety Promises
 
-What AI companies promised to do if their AI gets dangerous, compared. (Repository: AI-compare.)
+What AI companies promised to do if their AI gets dangerous, compared.
+
+**Live site:** https://thejayson.github.io/ai-safety-promises/
 
 The responsible scaling policies of Anthropic, OpenAI, Google DeepMind, Meta and xAI, explained and compared for the general public.
 
@@ -11,7 +13,11 @@ The responsible scaling policies of Anthropic, OpenAI, Google DeepMind, Meta and
 
 Design rationale and the framework rules: [docs/DESIGN.md](docs/DESIGN.md). Feedback form, issue forms and Discussions: [docs/FEEDBACK.md](docs/FEEDBACK.md).
 
-## Run it
+## Hosting
+
+The site is served by GitHub Pages from the root of the `main` branch (Settings → Pages → Deploy from a branch → `main` / root). Every merge to `main` redeploys it within a minute or two. The empty `.nojekyll` file tells Pages to serve the files as they are.
+
+## Run it locally
 
 Static HTML, CSS and JavaScript, with no build step. Open `index.html`, or serve the folder:
 

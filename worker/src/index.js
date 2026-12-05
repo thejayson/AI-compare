@@ -6,7 +6,7 @@
 //   GITHUB_TOKEN      fine-grained token: this repository only, "Issues: read and write"
 //   TURNSTILE_SECRET  Cloudflare Turnstile secret key (spam check)
 // Variables (wrangler.toml):
-//   GITHUB_REPO       e.g. "thejayson/AI-compare"
+//   GITHUB_REPO       e.g. "thejayson/ai-safety-promises"
 //   ALLOWED_ORIGINS   comma-separated site origins allowed to post, e.g. "https://aisafetypromises.org"
 
 const TYPES = {
