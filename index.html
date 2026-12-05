@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tripwire</title>
+<meta name="description" content="AI labs have promised to hit the brakes before their models get dangerous. Compare what each lab actually promised, and learn the ideas through short interactive scenarios.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#app">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Tripwire home">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M2 22h28" stroke="currentColor" stroke-width="3"/><path d="M6 22l6-12 6 7 4-5 4 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="12" r="3" fill="var(--red)"/></svg>
+    Tripwire
+  </a>
+  <nav class="nav" aria-label="Main">
+    <a href="#home" data-nav="home">Landscape</a>
+    <a href="#scenarios" data-nav="scenarios">Scenarios</a>
+    <a href="#compare" data-nav="compare">Compare</a>
+    <a href="#glossary" data-nav="glossary">Glossary</a>
+    <a href="#about" data-nav="about">About</a>
+  </nav>
+</header>
+<p class="draft" id="draft">Prototype. Summaries are simplified and still being checked against each lab's published policy. Every rating links to its source.</p>
+<main id="app" tabindex="-1">
+  <section class="band"><h1>Tripwire</h1><p>AI labs' safety promises, compared and explained. This page needs JavaScript to show the comparison and scenarios.</p></section>
+</main>
+<footer class="foot band">
+  <div>
+    <b>Tripwire</b>
+    <p>An independent, open explainer of AI labs' responsible scaling policies. Not affiliated with any AI lab. Inspired by the landscape view of AI Lab Watch and the interactive demos of CivAI.</p>
+  </div>
+  <div>
+    <p>Content last reviewed <span id="reviewed"></span>. Spotted an error or a new policy version? Corrections are made in one data file; see <a href="#about">About</a>.</p>
+  </div>
+</footer>
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/scenarios.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
