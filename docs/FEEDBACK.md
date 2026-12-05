@@ -36,7 +36,29 @@ Copy the token. You'll paste it into Cloudflare in step 4. Don't put it anywhere
 You get a **site key**, which is public and goes in `js/config.js`, and a **secret key**, which goes in the Worker.
 
 ### 4. Deploy the Worker
-From the `worker/` folder (Node.js required):
+
+`ALLOWED_ORIGINS` in `worker/wrangler.toml` must list every address the site is served from. It already has `https://thejayson.github.io`; add your own domain if you get one, for example `https://thejayson.github.io,https://aisafetypromises.org`.
+
+#### Option A: from GitHub, no software needed (recommended)
+
+1. **Create a Cloudflare API token:** Cloudflare dashboard → your profile → **API Tokens → Create Token** → use the **Edit Cloudflare Workers** template. Copy the token.
+2. **Find your Cloudflare account ID:** Cloudflare dashboard → **Workers & Pages**. It's shown on the right under "Account details".
+3. **Add four repository secrets:** in this repository, go to **Settings → Secrets and variables → Actions → New repository secret**:
+
+   | Name | Value |
+   |---|---|
+   | `CLOUDFLARE_API_TOKEN` | the token from step 1 |
+   | `CLOUDFLARE_ACCOUNT_ID` | the account ID from step 2 |
+   | `FEEDBACK_GITHUB_TOKEN` | the GitHub token from section 2 (GitHub doesn't allow secret names starting with `GITHUB_`) |
+   | `TURNSTILE_SECRET` | the Turnstile secret key from section 3 |
+
+4. **Run it:** go to the **Actions** tab → **Deploy feedback Worker** → **Run workflow**. It tests the Worker, sends the two secrets to Cloudflare, and deploys.
+5. **Get the address:** open the finished run, expand the "Deploy to Cloudflare" step and copy the address it prints, such as `https://ai-safety-promises-feedback.<you>.workers.dev`. You can also find it in Cloudflare under Workers & Pages.
+
+From then on, any change to `worker/` merged into `main` redeploys automatically. Secrets stay in GitHub and Cloudflare and never appear in the code or the logs.
+
+#### Option B: from your own computer (Node.js required)
+From the `worker/` folder:
 
 ```bash
 npx wrangler login
@@ -54,7 +76,7 @@ npx wrangler secret put TURNSTILE_SECRET
 npx wrangler deploy
 ```
 
-Before deploying, set `ALLOWED_ORIGINS` in `worker/wrangler.toml` to every address the site is served from (for example `https://thejayson.github.io,https://aisafetypromises.org`). The deploy prints the Worker's address, such as `https://ai-safety-promises-feedback.<you>.workers.dev`.
+The deploy prints the Worker's address.
 
 ### 5. Point the site at it
 In `js/config.js`:
