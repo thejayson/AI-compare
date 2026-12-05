@@ -1,0 +1,15 @@
+name: Something is confusing
+description: Wording, a page, or a step in a journey that's hard to follow.
+title: "[Confusing] "
+labels: [confusing, needs-triage]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page or step?
+      description: Copy the address from your browser if you can.
+  - type: textarea
+    id: details
+    attributes:
+      label: What was confusing?
+    validations: { required: true }

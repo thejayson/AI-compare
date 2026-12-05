@@ -1,0 +1,21 @@
+name: A lab published a new policy version
+description: Point us to a newer policy than the one the site compares.
+title: "[New version] "
+labels: [outdated-policy, needs-triage]
+body:
+  - type: dropdown
+    id: lab
+    attributes:
+      label: Lab
+      options: [Anthropic, OpenAI, Google DeepMind, Meta, xAI, A lab the site doesn't cover yet]
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes:
+      label: Link to the new version
+      description: Preferably on the lab's own website.
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: What changed? (optional)

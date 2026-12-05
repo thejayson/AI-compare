@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest an idea or vote on others
+    url: https://github.com/thejayson/ai-safety-promises/discussions/categories/ideas
+    about: New labs, languages, features. Ideas live in Discussions, where you can upvote them.
+  - name: Send feedback without a GitHub account
+    url: https://thejayson.github.io/ai-safety-promises/#feedback
+    about: Use the form on the website instead.
