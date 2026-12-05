@@ -1,0 +1,32 @@
+name: A score or summary looks wrong
+description: Tell us which score is wrong and show us where the policy says otherwise.
+title: "[Wrong score] "
+labels: [wrong-score, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for checking our work. Scores describe what each policy's current text says, not how a lab behaves in practice.
+  - type: dropdown
+    id: lab
+    attributes:
+      label: Lab
+      options: [Anthropic, OpenAI, Google DeepMind, Meta, xAI]
+    validations: { required: true }
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      description: Which question in the comparison? For example "Will they stop?"
+    validations: { required: true }
+  - type: textarea
+    id: details
+    attributes:
+      label: What's wrong?
+      description: What does the site say, and what should it say?
+    validations: { required: true }
+  - type: textarea
+    id: source
+    attributes:
+      label: Where does the policy say this?
+      description: Paste the exact wording and a link to the policy, with a page number if you can.
+    validations: { required: true }

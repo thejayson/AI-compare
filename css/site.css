@@ -384,3 +384,9 @@ table.tally th,table.tally td{padding:8px 14px;border-bottom:1px solid var(--lin
   .concept{grid-template-columns:minmax(0,1fr)}
   .opts.row .opt{flex:1 1 40%}
 }
+
+/* feedback form */
+.fbform{max-width:780px}
+.fbform input:not([type]),.fbform input[type=text]{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%;box-sizing:border-box}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+#ts:empty{display:none}

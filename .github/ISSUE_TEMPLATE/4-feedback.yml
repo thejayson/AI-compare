@@ -1,0 +1,10 @@
+name: Other feedback
+description: Anything else about the site.
+title: "[Feedback] "
+labels: [feedback, needs-triage]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Your feedback
+    validations: { required: true }

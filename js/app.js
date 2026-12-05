@@ -167,7 +167,8 @@ function journey(id, phase) {
       <button type="button" class="btn" id="cpsum" data-label="Copy my reflection" style="border-color:var(--sign-ink);background:var(--sign-ink);color:var(--sign)">Copy my reflection</button></div>
     <h2 style="margin-top:40px">Explore another worry</h2><p class="muted">Each journey looks at different parts of the same ${D.labs.length} policies.</p>
     ${personaCards()}
-    <p class="small" style="margin-top:20px">Or go deeper: <a href="#framework">the full comparison</a> · <a href="#changes">what changed in each policy</a> · <a href="#scenarios">all scenarios</a></p></div></section>`;
+    <p class="small" style="margin-top:20px">Was this journey useful? <a href="#feedback?type=feedback&page=j-${id}-done">Tell us what to improve</a>.</p>
+    <p class="small">Or go deeper: <a href="#framework">the full comparison</a> · <a href="#changes">what changed in each policy</a> · <a href="#scenarios">all scenarios</a></p></div></section>`;
   app.querySelector("#cpsum").addEventListener("click", e => copy(summary, e.currentTarget));
 }
 
@@ -179,7 +180,7 @@ function detail(l, dimId) {
     ${q ? `<blockquote>“${esc(q)}”<cite>${l.policy} ${esc(ver(l.version))} · <a href="${esc(l.url)}" rel="noopener">source</a></cite></blockquote>` : `<p class="small"><a href="${esc(l.url)}" rel="noopener">Read the source: ${l.policy} ${esc(ver(l.version))}</a></p>`}
     <p class="small"><b>The bar</b> (${lead.map(x => x.name).join(", ") || "none yet"}): ${esc(d.bar)}</p>
     ${ch.length ? `<p class="small"><b>History:</b></p><ul class="chgs">${ch.map(changeRow).join("")}</ul>` : ""}
-    <p class="small"><a href="#dim-${d.id}">Every lab on this question</a> · <a href="#lab-${l.id}">All of ${l.name}'s policy</a></p></div>`;
+    <p class="small"><a href="#dim-${d.id}">Every lab on this question</a> · <a href="#lab-${l.id}">All of ${l.name}'s policy</a> · <a href="#feedback?type=wrong-score&lab=${l.id}&dim=${d.id}">Flag a problem with this score</a></p></div>`;
 }
 
 /* ---------- views ---------- */
@@ -310,6 +311,7 @@ function dim(id) {
       <div><b><a href="#lab-${l.id}">${l.name}</a></b><div class="dq">${l.policy} ${esc(ver(l.version))}</div></div><div>${chip(n)}</div>
       <div><p style="margin:0">${fmt(t)}</p>${q ? `<blockquote>“${esc(q)}”<cite><a href="${esc(l.url)}" rel="noopener">Source</a></cite></blockquote>` : ""}</div></div>`; }).join("")}</div>
     ${ch.length ? `<h2 style="margin-top:32px">How this has changed over time</h2><ul class="chgs">${ch.map(changeRow).join("")}</ul>` : ""}
+    <p class="small" style="margin-top:20px">Think a score here is wrong? <a href="#feedback?type=wrong-score&dim=${id}">Flag it</a> and show us where the policy says otherwise.</p>
     <p class="row small" style="margin-top:16px">${D.dimensions.filter(x => x.id !== id).map(x => `<a href="#dim-${x.id}">${x.short}</a>`).join("")}</p>
   </div></section>`;
 }
@@ -321,7 +323,7 @@ function lab(id) {
     <p class="small"><a href="#framework">Comparison</a> / ${l.name}</p>
     <div class="labhead"><div><h1>${l.name}: ${l.policy}</h1>
       <div class="facts"><span>Current version: ${/^\d/.test(l.version) ? esc(l.version) + ", " : ""}${fmtDate(l.date)}</span><span>${(l.versions || []).length} versions since ${l.versions ? l.versions[l.versions.length - 1].date.slice(0, 4) : ""}</span><span>Sets the bar on ${sc.filter(x => x === 3).length} of ${sc.length} questions · ${sc.filter(x => x <= 1).length} gaps</span></div></div>
-      <div class="row"><a class="btn ghost" href="${esc(l.url)}" rel="noopener">Read the source</a></div></div>
+      <div class="row"><a class="btn ghost" href="${esc(l.url)}" rel="noopener">Read the source</a><a class="small" href="#feedback?type=wrong-score&lab=${l.id}">Report a problem</a></div></div>
     <p class="lede">${fmt(l.gist)}</p>
     <div class="two lab2">
       <section><h2>Against the bar</h2>${D.components.map(c => `<h3 class="ch">${c.name}</h3><ul class="mini">${D.dimensions.filter(d => d.comp === c.id).map(d => `<li><a href="#dim-${d.id}">${d.short}</a>${chip(cell(l, d.id)[0])}<p class="small">${fmt(cell(l, d.id)[1])}</p></li>`).join("")}</ul>`).join("")}</section>
@@ -405,10 +407,90 @@ function about() {
         <p>Each lab's version history records what changed and whether it made the policy stronger, weaker, new or just different. See <a href="#changes">What changed</a>.</p>
         <h3>Current versions compared</h3><ul>${D.labs.map(l => `<li><a href="${esc(l.url)}" rel="noopener">${l.name}: ${l.policy} ${esc(ver(l.version))}</a> <span class="small muted">${fmtDate(l.date)}</span></li>`).join("")}</ul>
         <p class="small muted">Content last reviewed ${fmtDate(D.reviewed)}. Status: ${D.status === "draft" ? "draft, awaiting an independent second check of every score" : "checked"}.</p></section>
+      <section><h2>5. Help us improve</h2>
+        <p>Anyone can <a href="#feedback">send feedback</a>${((D.config || {}).feedback || {}).endpoint ? ", no account needed" : ""}. Each report becomes a public GitHub issue. We check it against the policy text, and any change is made in the open, with its evidence, before it goes live. Ideas for new labs or features go in <a href="${esc((D.config || {}).discussions || "#")}" rel="noopener">GitHub Discussions</a>, where you can upvote other people's.</p></section>
       <section><h2>Credits and limits</h2>
         <p>Built on METR's RSP components. Inspired by the landscape view of AI Lab Watch and the interactive demos of CivAI. Not affiliated with any AI lab. Scenarios use a fictional company, Lumen Labs, and illustrative numbers. Summaries simplify; always check the source before quoting.</p></section>
     </div>
   </div></section>`;
+}
+
+/* ---------- feedback ---------- */
+const FB_TYPES = {
+  "wrong-score": ["A score or summary looks wrong", "1-wrong-score.yml"],
+  "outdated-policy": ["A lab published a new policy version", "2-outdated-policy.yml"],
+  "confusing": ["Something is confusing", "3-confusing.yml"],
+  "feedback": ["Other feedback", "4-feedback.yml"]
+};
+let lastPage = "home";
+function feedback(params) {
+  const C = (D.config || {}), F = C.feedback || {}, live = !!F.endpoint;
+  const type = FB_TYPES[params.get("type")] ? params.get("type") : "feedback";
+  const labId = labById[params.get("lab")] ? params.get("lab") : "", dimId = dimById[params.get("dim")] ? params.get("dim") : "";
+  const page = params.get("page") || lastPage;
+  app.innerHTML = `<section class="band"><div class="wrap fbform">
+    <h1>Send feedback</h1>
+    <p class="lede">Spotted a wrong score, a newer policy, or something confusing? Tell us. Every report is checked against the policy text before anything changes.</p>
+    <p class="small muted">Your feedback becomes a public GitHub issue, so please don't include your name, email or other personal details.${live ? "" : " You'll need a free GitHub account to send it."}</p>
+    <form id="fb" novalidate>
+      <label class="field" for="ft"><b>What kind of feedback?</b><select id="ft">${Object.entries(FB_TYPES).map(([k, v]) => `<option value="${k}" ${k === type ? "selected" : ""}>${v[0]}</option>`).join("")}</select></label>
+      <div class="two" style="margin-top:0;gap:16px">
+        <label class="field" for="fl"><b>Lab <span class="muted" id="flreq">(optional)</span></b><select id="fl"><option value="">Not about one lab</option>${D.labs.map(l => `<option value="${l.id}" ${l.id === labId ? "selected" : ""}>${l.name}</option>`).join("")}</select></label>
+        <label class="field" for="fq"><b>Question <span class="muted">(optional)</span></b><select id="fq"><option value="">Not about one question</option>${D.dimensions.map(d => `<option value="${d.id}" ${d.id === dimId ? "selected" : ""}>${d.short}</option>`).join("")}</select></label>
+      </div>
+      <label class="field" for="fm"><b id="fmlab">Your feedback</b><textarea id="fm" rows="6" maxlength="4000" required></textarea></label>
+      <label class="field" for="fs" id="fswrap"><b id="fslab">Where does the policy say this?</b><span class="small muted" id="fshint">Paste the exact wording and a link, with a page number if you can.</span><textarea id="fs" rows="3" maxlength="1500"></textarea></label>
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input id="fw" tabindex="-1" autocomplete="off"></label></div>
+      <div id="ts"></div>
+      <div class="row" style="margin-top:12px"><button type="submit" class="btn" id="fbgo">${live ? "Send feedback" : "Continue on GitHub"}</button><span class="small muted" id="fbmsg" role="status" aria-live="polite"></span></div>
+    </form>
+    <div class="box" style="margin-top:28px"><h3>Have an idea instead?</h3><p>Suggest new labs, languages or features, and upvote other people's ideas, in our <a href="${esc(C.discussions || "#")}" rel="noopener">GitHub Discussions</a>.</p></div>
+  </div></section>`;
+  const $ = id => app.querySelector("#" + id);
+  const sync = () => {
+    const t = $("ft").value;
+    $("fswrap").hidden = !(t === "wrong-score" || t === "outdated-policy");
+    $("fslab").textContent = t === "outdated-policy" ? "Link to the new version" : "Where does the policy say this?";
+    $("fshint").textContent = t === "outdated-policy" ? "Preferably on the lab's own website." : "Paste the exact wording and a link, with a page number if you can.";
+    $("fmlab").textContent = { "wrong-score": "What's wrong, and what should it say?", "outdated-policy": "What changed? (if you know)", "confusing": "What was confusing?", "feedback": "Your feedback" }[t];
+    $("flreq").textContent = t === "wrong-score" ? "(required)" : "(optional)";
+  };
+  $("ft").addEventListener("change", sync); sync();
+  let tsToken = "";
+  if (live && F.turnstileSiteKey) {
+    window.onTurnstileLoad = () => window.turnstile && window.turnstile.render("#ts", { sitekey: F.turnstileSiteKey, callback: t => tsToken = t, "expired-callback": () => tsToken = "" });
+    if (window.turnstile) window.onTurnstileLoad();
+    else { const sc = document.createElement("script"); sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad"; sc.async = true; document.head.appendChild(sc); }
+  }
+  $("fb").addEventListener("submit", async e => {
+    e.preventDefault();
+    const t = $("ft").value, l = labById[$("fl").value], d = dimById[$("fq").value], msg = $("fm").value.trim(), src = $("fs").value.trim(), out = $("fbmsg");
+    if (msg.length < 10) { out.textContent = "Please write a little more (at least 10 characters)."; $("fm").focus(); return; }
+    if (t === "wrong-score" && !l) { out.textContent = "Please choose which lab the score is for."; $("fl").focus(); return; }
+    if (t === "outdated-policy" && !src) { out.textContent = "Please add a link to the new version."; $("fs").focus(); return; }
+    if (!live) {
+      const q = new URLSearchParams({ template: FB_TYPES[t][1], title: `[${{ "wrong-score": "Wrong score", "outdated-policy": "New version", "confusing": "Confusing", "feedback": "Feedback" }[t]}] ${l ? l.name + ": " : ""}${msg.split("\n")[0].slice(0, 60)}` });
+      if (l) q.set("lab", l.name);
+      if (d) q.set("question", d.short);
+      if (t === "outdated-policy") { q.set("link", src); q.set("details", msg); }
+      else if (t === "confusing") { q.set("page", page); q.set("details", msg); }
+      else { q.set("details", msg); if (src) q.set("source", src); }
+      window.open(`https://github.com/${C.repo}/issues/new?${q}`, "_blank", "noopener");
+      out.textContent = "GitHub opened in a new tab with your feedback filled in. Sign in there and select Create.";
+      return;
+    }
+    if (F.turnstileSiteKey && !tsToken) { out.textContent = "Please complete the spam check above."; return; }
+    $("fbgo").disabled = true; out.textContent = "Sending…";
+    try {
+      const r = await fetch(F.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: t, lab: l ? l.name : "", question: d ? d.short : "", page, message: msg, source: src, website: $("fw").value, turnstile: tsToken }) });
+      const res = await r.json().catch(() => ({}));
+      if (!r.ok || !res.ok) throw new Error(res.error || "Couldn't send your feedback right now.");
+      app.querySelector(".fbform").innerHTML = `<h1>Thank you</h1><p class="lede">Your feedback has been received and will be checked against the policy text.</p>${res.url ? `<p>It's public here, if you'd like to follow it: <a href="${esc(res.url)}" rel="noopener">${esc(res.url)}</a></p>` : ""}<div class="row"><a class="btn" href="#${esc(page)}">Back to where you were</a><a href="#home">Start a journey</a></div>`;
+    } catch (err) {
+      out.textContent = err.message; $("fbgo").disabled = false;
+      if (window.turnstile) { window.turnstile.reset("#ts"); tsToken = ""; }
+    }
+  });
 }
 
 /* ---------- scenario player ---------- */
@@ -518,12 +600,15 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closePop(); 
 
 /* ---------- router ---------- */
 const routes = { home, framework, changes, scenarios, glossary, about };
+const qroutes = { feedback };
 function route() {
   if (cleanup) { cleanup(); cleanup = null; }
   closePop();
-  const h = location.hash.slice(1) || "home";
+  const full = location.hash.slice(1) || "home", qi = full.indexOf("?");
+  const h = qi < 0 ? full : full.slice(0, qi), params = new URLSearchParams(qi < 0 ? "" : full.slice(qi + 1));
   let nav = h, m;
-  if (routes[h]) routes[h]();
+  if (qroutes[h]) qroutes[h](params);
+  else if (routes[h]) routes[h]();
   else if ((m = h.match(/^j-([a-z]+)-(learn|compare|reflect|done)$/))) { journey(m[1], m[2]); nav = "home"; }
   else if (h.startsWith("lab-")) { lab(h.slice(4)); nav = "framework"; }
   else if (h.startsWith("dim-")) { dim(h.slice(4)); nav = "framework"; }
@@ -532,8 +617,10 @@ function route() {
   scrollTo(0, 0);
   if (location.hash) app.focus({ preventScroll: true });
   document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === nav ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  if (h !== "feedback") lastPage = full;
 }
 document.getElementById("reviewed").textContent = fmtDate(D.reviewed);
+if (((D.config || {}).feedback || {}).endpoint) document.getElementById("noacct").textContent = ", no account needed";
 if (D.status !== "draft") document.getElementById("draft").hidden = true;
 addEventListener("hashchange", route);
 route();

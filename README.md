@@ -9,7 +9,7 @@ The responsible scaling policies of Anthropic, OpenAI, Google DeepMind, Meta and
 - **What changed:** each lab's policy versions compared with the ones before, with every change tagged stronger, weaker, new or changed.
 - **Scenarios, glossary, method:** CivAI-style role-plays, a plain-English jargon buster, and how the scoring works.
 
-Design rationale and the framework rules: [docs/DESIGN.md](docs/DESIGN.md).
+Design rationale and the framework rules: [docs/DESIGN.md](docs/DESIGN.md). Feedback form, issue forms and Discussions: [docs/FEEDBACK.md](docs/FEEDBACK.md).
 
 ## Run it
 
@@ -27,6 +27,7 @@ python3 -m http.server 8000
 | Personas, concepts, reflection questions, actions | `js/journeys.js` |
 | Scenarios | `js/scenarios.js` |
 | Views | `js/app.js`, `css/site.css` |
+| Feedback form settings | `js/config.js` (Worker in `worker/`) |
 
 When a policy changes, follow "When a policy changes" in `docs/DESIGN.md`. Then check every quote against the source text:
 

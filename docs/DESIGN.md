@@ -78,6 +78,10 @@ Each lab has `versions: [{v, date, url, changes: [[direction, dimensionId, text]
 | Meta | Superintelligence Scaling Framework 2.1 (2 Oct 2026) | renamed from Advanced AI Scaling Framework v2 |
 | xAI | Frontier AI Framework (30 Jun 2026, no version number) | replaced the Aug 2025 Risk Management Framework, by way of a Dec 2025 edition |
 
+## Feedback
+
+Visitors send feedback through `#feedback` (or the "Flag a problem" links next to scores). It becomes a labelled GitHub issue via a Cloudflare Worker. Ideas and votes live in GitHub Discussions. The weekly check triages open issues. See [FEEDBACK.md](FEEDBACK.md).
+
 ## Monitoring for new versions
 
 A weekly scheduled task checks each lab's policy page for a new version. When it finds one, it reads the new document, compares it with the version on the site, tags the changes, rescores, adds a dimension if the new version goes beyond an existing bar, checks quotes with `tools/verify-quotes.js`, and opens a pull request for review. `js/data.js` records the URL of each current version; the sources it checks are:
